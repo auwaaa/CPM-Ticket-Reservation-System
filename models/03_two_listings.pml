@@ -8,8 +8,9 @@
  * growth and verify cross-listing isolation and money conservation.
  *
  * Build & run examples:
+ *   spin -a -DK=1 models/03_two_listings.pml
+ *   gcc -O2 -DSAFETY -DNOCLAIM -DCOLLAPSE -o pan pan.c && ./pan
  *   spin -a models/03_two_listings.pml
- *   gcc -O2 -DSAFETY -DNOCLAIM -DCOLLAPSE -DK=1 -o pan pan.c && ./pan
  *   gcc -O2 -DSAFETY -DBITSTATE -o pan pan.c && ./pan -N S7
  *   gcc -O2 -DBITSTATE -DNFAIR=3 -o pan pan.c && ./pan -a -f -N L3
  */
@@ -55,11 +56,11 @@ mtype:msg = {
 };
 
 /* Bounded FIFO channels carrying listing_id l in {0..M-1} */
-chan mkt_req      = [8] of { mtype:msg, byte, byte, byte }; /* { msg, l, sender, res_id } */
+chan mkt_req      = [4] of { mtype:msg, byte, byte, byte }; /* { msg, l, sender, res_id } */
 chan buyer_ch[N]  = [2] of { mtype:msg, byte };             /* { reply_msg, res_id } */
 chan seller_ch[M] = [2] of { mtype:msg };                   /* { reply_msg } */
-chan pay_req      = [4] of { mtype:msg, byte, byte, byte }; /* { cmd, l, buyer, res_id } */
-chan pay_resp     = [4] of { mtype:msg, byte, byte, byte }; /* { reply, l, buyer, res_id } */
+chan pay_req      = [2] of { mtype:msg, byte, byte, byte }; /* { cmd, l, buyer, res_id } */
+chan pay_resp     = [2] of { mtype:msg, byte, byte, byte }; /* { reply, l, buyer, res_id } */
 
 /* Per-listing state */
 mtype:state ticket_state[M] = AVAILABLE;
@@ -129,6 +130,54 @@ inline OBS_CHARGE_ACCEPT(ol, ob, ores) {
                               ob != current_buyer[ol] || ores != current_res_id[ol] || ores == NO_RES)
 }
 
+inline REPLY_BUYER(ob, omsg, ores) {
+    if
+    :: (ob < N) -> buyer_ch[ob] ! omsg(ores)
+    :: else -> skip
+    fi
+}
+
+inline HANDLE_REFUND_OK(ol, ores) {
+    if
+    :: (ores != sale_res_id[ol]) ->
+        d_step {
+            if
+            :: (stale_refund_pending > 0) -> stale_refund_pending--
+            :: else -> skip
+            fi
+        }
+    :: else -> skip
+    fi
+}
+
+inline RES_TIMEOUT(ol) {
+    current_buyer[ol] = NO_BUYER;
+    current_res_id[ol] = NO_RES;
+    ticket_state[ol] = AVAILABLE
+}
+
+inline DELIVERY_TIMEOUT(ol) {
+    ticket_state[ol] = REFUNDED;
+    pay_req ! refund(ol, current_buyer[ol], current_res_id[ol])
+}
+
+inline CONFIRM_TIMEOUT(ol) {
+    d_step {
+        deliveryConfirmed[ol] = true;
+        ticket_state[ol] = SETTLED
+    };
+    pay_req ! payout(ol, current_buyer[ol], current_res_id[ol])
+}
+
+inline RECORD_SETTLE_ERR(ol, ores) {
+    if
+    :: (ores > NO_RES && ores < MAX_RES_ID && charge_status[ores] == CHG_HELD && charge_listing[ores] != ol) ->
+        violation_cross_listing = true
+    :: else ->
+        violation_dup_settlement = true
+    fi
+}
+
 /* === Marketplace (coordinates both listings 0 and 1) === */
 proctype Marketplace() {
     mtype:msg msg;
@@ -158,10 +207,7 @@ end_active:
                 buyer_ch[b] ! reserve_ok(assigned_r);
                 pay_req ! charge(l, b, assigned_r)
             :: else ->
-                if
-                :: (b < N) -> buyer_ch[b] ! reserve_fail(NO_RES)
-                :: else -> skip
-                fi
+                REPLY_BUYER(b, reserve_fail, NO_RES)
             fi
 
         :: (msg == withdraw) ->
@@ -186,10 +232,7 @@ end_active:
                 };
                 buyer_ch[b] ! cancel_ok(r)
             :: else ->
-                if
-                :: (b < N) -> buyer_ch[b] ! cancel_fail(r)
-                :: else -> skip
-                fi
+                REPLY_BUYER(b, cancel_fail, r)
             fi
 
         :: (msg == deliver) ->
@@ -214,10 +257,7 @@ end_active:
                 pay_req ! payout(l, b, r);
                 buyer_ch[b] ! confirm_ok(r)
             :: else ->
-                if
-                :: (b < N) -> buyer_ch[b] ! confirm_fail(r)
-                :: else -> skip
-                fi
+                REPLY_BUYER(b, confirm_fail, r)
             fi
 
         :: else -> skip
@@ -257,16 +297,7 @@ end_active:
             fi
 
         :: (msg == refund_ok) ->
-            if
-            :: (r != sale_res_id[l]) ->
-                d_step {
-                    if
-                    :: (stale_refund_pending > 0) -> stale_refund_pending--
-                    :: else -> skip
-                    fi
-                }
-            :: else -> skip
-            fi
+            HANDLE_REFUND_OK(l, r)
 
         :: else -> skip
         fi;
@@ -274,42 +305,14 @@ end_active:
        }
 
     /* Abstract timeouts for listing 0 and listing 1 */
-    :: d_step {
-        (ticket_state[0] == RESERVED) ->
-        current_buyer[0] = NO_BUYER;
-        current_res_id[0] = NO_RES;
-        ticket_state[0] = AVAILABLE
-       }
-    :: d_step {
-        (ticket_state[1] == RESERVED) ->
-        current_buyer[1] = NO_BUYER;
-        current_res_id[1] = NO_RES;
-        ticket_state[1] = AVAILABLE
-       }
+    :: d_step { (ticket_state[0] == RESERVED) -> RES_TIMEOUT(0) }
+    :: d_step { (ticket_state[1] == RESERVED) -> RES_TIMEOUT(1) }
 
-    :: atomic { (ticket_state[0] == PAID && nfull(pay_req)) ->
-        ticket_state[0] = REFUNDED;
-        pay_req ! refund(0, current_buyer[0], current_res_id[0])
-       }
-    :: atomic { (ticket_state[1] == PAID && nfull(pay_req)) ->
-        ticket_state[1] = REFUNDED;
-        pay_req ! refund(1, current_buyer[1], current_res_id[1])
-       }
+    :: atomic { (ticket_state[0] == PAID && nfull(pay_req)) -> DELIVERY_TIMEOUT(0) }
+    :: atomic { (ticket_state[1] == PAID && nfull(pay_req)) -> DELIVERY_TIMEOUT(1) }
 
-    :: atomic { (ticket_state[0] == DELIVERED && nfull(pay_req)) ->
-        d_step {
-            deliveryConfirmed[0] = true;
-            ticket_state[0] = SETTLED
-        };
-        pay_req ! payout(0, current_buyer[0], current_res_id[0])
-       }
-    :: atomic { (ticket_state[1] == DELIVERED && nfull(pay_req)) ->
-        d_step {
-            deliveryConfirmed[1] = true;
-            ticket_state[1] = SETTLED
-        };
-        pay_req ! payout(1, current_buyer[1], current_res_id[1])
-       }
+    :: atomic { (ticket_state[0] == DELIVERED && nfull(pay_req)) -> CONFIRM_TIMEOUT(0) }
+    :: atomic { (ticket_state[1] == DELIVERED && nfull(pay_req)) -> CONFIRM_TIMEOUT(1) }
     od;
 
 end_mkt:
@@ -336,16 +339,7 @@ end_mkt:
             d_step { stale_refund_pending++ };
             pay_req ! refund(l, b, r)
         :: (msg == refund_ok && l < M) ->
-            if
-            :: (r != sale_res_id[l]) ->
-                d_step {
-                    if
-                    :: (stale_refund_pending > 0) -> stale_refund_pending--
-                    :: else -> skip
-                    fi
-                }
-            :: else -> skip
-            fi
+            HANDLE_REFUND_OK(l, r)
         :: else -> skip
         fi;
         msg = 0; l = 0; b = 0; r = 0
@@ -414,23 +408,19 @@ end_buyer:
        }
 
     /* Confirm delivery on listing 0 or 1 when winning buyer */
-    :: atomic { (ticket_state[0] == DELIVERED && current_buyer[0] == id && !confirm_decided[0]) ->
-        confirm_decided[0] = true;
+    :: atomic { ((ticket_state[0] == DELIVERED && current_buyer[0] == id && !confirm_decided[0]) ||
+                 (ticket_state[1] == DELIVERED && current_buyer[1] == id && !confirm_decided[1])) ->
         if
-        :: mkt_req ! confirm(0, id, my_res[0]);
+        :: (ticket_state[0] == DELIVERED && current_buyer[0] == id && !confirm_decided[0]) -> l = 0
+        :: (ticket_state[1] == DELIVERED && current_buyer[1] == id && !confirm_decided[1]) -> l = 1
+        fi;
+        confirm_decided[l] = true;
+        if
+        :: mkt_req ! confirm(l, id, my_res[l]);
            buyer_ch[id] ? reply, tmp_r
         :: skip
         fi;
-        reply = 0; tmp_r = 0
-       }
-    :: atomic { (ticket_state[1] == DELIVERED && current_buyer[1] == id && !confirm_decided[1]) ->
-        confirm_decided[1] = true;
-        if
-        :: mkt_req ! confirm(1, id, my_res[1]);
-           buyer_ch[id] ? reply, tmp_r
-        :: skip
-        fi;
-        reply = 0; tmp_r = 0
+        reply = 0; tmp_r = 0; l = 0
        }
 
     /* Spoofed / stale request against another holder (at most once per buyer) */
@@ -486,12 +476,7 @@ end_payment:
                 };
                 pay_resp ! payout_ok(l, b, r)
             :: else ->
-                if
-                :: (r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_HELD && charge_listing[r] != l) ->
-                    violation_cross_listing = true
-                :: else ->
-                    violation_dup_settlement = true
-                fi
+                RECORD_SETTLE_ERR(l, r)
             fi
 
         :: (cmd == refund) ->
@@ -506,12 +491,7 @@ end_payment:
                 };
                 pay_resp ! refund_ok(l, b, r)
             :: else ->
-                if
-                :: (r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_HELD && charge_listing[r] != l) ->
-                    violation_cross_listing = true
-                :: else ->
-                    violation_dup_settlement = true
-                fi
+                RECORD_SETTLE_ERR(l, r)
             fi
 
         :: else -> assert(false)

@@ -3,7 +3,7 @@
 **Author:** Pham Khac Uy (M2, `10423122`) · **Branch:** `feat/participants`  
 **Specification:** [Revised Project Proposal](revised_project_proposal.md), Sections 4–7  
 **Role Contract:** [Role Execution Plan](temp_role_execution_plan.md), Section 4  
-**Models:** [`models/defs.pml`](../models/defs.pml), [`models/02_final.pml`](../models/02_final.pml), [`models/01_naive.pml`](../models/01_naive.pml)
+**Models:** [`models/defs.pml`](../models/defs.pml), [`models/participants.pml`](../models/participants.pml), [`models/02_final.pml`](../models/02_final.pml), [`models/01_naive.pml`](../models/01_naive.pml), [`models/03_two_listings.pml`](../models/03_two_listings.pml)
 
 ---
 
@@ -14,7 +14,7 @@ The Ticket Reservation System models two participant roles interacting asynchron
 * **1 `Seller()` process** (representing the ticket owner, `SELLER_ID = 0` on `mkt_req`).
 * **`N` `Buyer(byte id)` processes** (`id ∈ {0, ..., N - 1}`, base configuration `N = 2`, scaled up to `N = 4` in the scalability study).
 
-Both `models/01_naive.pml` and `models/02_final.pml` execute the **exact same `Seller()` and `Buyer(byte id)` implementations**, ensuring that every counterexample discovered in `01_naive.pml` stems purely from defects in `Marketplace` or `PaymentService` rather than differences in participant behaviour.
+`Seller()` and `Buyer(byte id)` are defined once in [`models/participants.pml`](../models/participants.pml) and shared via `#include "participants.pml"` by **both `models/01_naive.pml` and `models/02_final.pml`**, guaranteeing zero drift between the two models so every counterexample discovered in `01_naive.pml` stems purely from defects in `Marketplace` or `PaymentService`.
 
 ---
 
@@ -22,7 +22,7 @@ Both `models/01_naive.pml` and `models/02_final.pml` execute the **exact same `S
 
 ### 2.1 `Seller()` Contract
 
-The `Seller()` process (`models/02_final.pml`, `end_seller:`) models the two points where the seller acts independently and can either cooperate or fail/withdraw:
+The `Seller()` process (`models/participants.pml`, `end_seller:`) models the two points where the seller acts independently and can either cooperate or fail/withdraw:
 
 | Action / Choice | Guard | Message & Reply | FR Mapping | Concurrency Hazard Exercised |
 | :--- | :--- | :--- | :--- | :--- |
@@ -34,7 +34,7 @@ The `Seller()` process (`models/02_final.pml`, `end_seller:`) models the two poi
 
 ### 2.2 `Buyer(byte id)` Contract
 
-Each `Buyer(byte id)` (`models/02_final.pml`, `end_buyer:`) maintains a unique identifier `id ∈ [0, N - 1]`, an attempt counter `attempts` (bounded by `K = 2`), and its latest granted reservation identifier `my_res`:
+Each `Buyer(byte id)` (`models/participants.pml`, `end_buyer:`) maintains a unique identifier `id ∈ [0, N - 1]`, an attempt counter `attempts` (bounded by `K = 2`), and its latest granted reservation identifier `my_res`:
 
 | Action / Choice | Guard | Message & Reply | FR Mapping | Concurrency Hazard Exercised |
 | :--- | :--- | :--- | :--- | :--- |
@@ -88,7 +88,20 @@ Because `N` buyers and `Seller` share guards over global state (`ticket_state`, 
 
 ---
 
-## 5. M2 Acceptance Criteria Sign-Off
+## 5. Multi-Listing Scalability Model (`models/03_two_listings.pml`)
+
+To support the Section 4 multi-listing scalability study in [`revised_project_proposal.md`](revised_project_proposal.md), [`models/03_two_listings.pml`](../models/03_two_listings.pml) extends the hardened protocol to **`M = 2` concurrent listings** (`Seller(0)` and `Seller(1)` plus `N` buyers) sharing one `Marketplace()`, one `PaymentService()`, and one global integer escrow ledger (`B0 = N * K`):
+
+* **Cross-listing isolation:** Each reservation `r` records `charge_listing[r] = l`. `PaymentService()` verifies `charge_listing[r] == l` on `payout` and `refund` and flags any mismatch in `violation_cross_listing` (`S6`).
+* **Compact channel & helper design:** Uses compact channels (`mkt_req [4]`, `pay_req [2]`, `pay_resp [2]`, relying on asymmetric `nfull(pay_req)` back-pressure), `inline` helpers (`RES_TIMEOUT`, `DELIVERY_TIMEOUT`, `CONFIRM_TIMEOUT`, `RECORD_SETTLE_ERR`, `REPLY_BUYER`, `HANDLE_REFUND_OK`), and a single merged `Buyer` confirmation branch over listings `0` and `1`.
+* **Verified `M = 2, N = 2, K = 1` results (`spin -a -DK=1 models/03_two_listings.pml`):**
+  * **Deadlock freedom** (`-DSAFETY -DNOCLAIM -DCOLLAPSE`): `11,580,794` stored states, `47,329,910` transitions, `204`-byte state vector, `795.2 MB`, `41.2 s`, **`0 errors`**.
+  * **Safety (`S1`, `S6`, `S7`)** (`-DSAFETY -DCOLLAPSE`): `11,580,794` stored states, `47,332,778` transitions, `795.2 MB`, `43.6–50.1 s`, **`0 errors`**.
+  * **Liveness (`L3`)** (`-DBITSTATE -DNFAIR=3 -a -f`): `32,723,334` stored states, `77.2 MB`, `162 s`, **`0 errors`**.
+
+---
+
+## 6. M2 Acceptance Criteria Sign-Off
 
 Verified against [`temp_role_execution_plan.md`](temp_role_execution_plan.md) §4.3:
 

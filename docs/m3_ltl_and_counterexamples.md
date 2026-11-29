@@ -2,7 +2,7 @@
 
 **Author:** Truong Thien Nhan (M3, `10423085`) · **Branch:** `feat/payment-ltl-v2`
 **Specification:** [Revised Project Proposal](revised_project_proposal.md), Sections 6–8
-**Models:** [`models/defs.pml`](../models/defs.pml), [`models/properties.pml`](../models/properties.pml),
+**Models:** [`models/defs.pml`](../models/defs.pml), [`models/participants.pml`](../models/participants.pml), [`models/properties.pml`](../models/properties.pml),
 [`models/01_naive.pml`](../models/01_naive.pml), [`models/02_final.pml`](../models/02_final.pml)
 **Toolchain:** SPIN 6.5.1, GCC 15.1.0 (MSYS2 UCRT64), Windows 11 · base configuration `N = 2`, `K = 2`
 
@@ -82,9 +82,10 @@ stutter-invariant and SPIN's partial-order reduction remains sound.
 | **L5** | `[] (ticket_state == PAID -> <> (ticket_state == SETTLED \|\| ticket_state == REFUNDED))` | A sold ticket always reaches a terminal state. |
 
 **Note on L2.** The execution plan's first suggestion, `[] ((ticket_state == PAID && delivery_timed_out) -> <> ...)`,
-is **vacuous** in our model: `delivery_timed_out` is set in the same `d_step` that leaves `PAID`,
-so the antecedent can never be true. The formula above uses the plan's alternative form and also
-checks that the buyer's charge really reached `REFUNDED`, not merely that the listing changed state.
+is **vacuous** in our model because `delivery_timed_out` was set in the same step that left `PAID`,
+so the antecedent could never be true. The formula above uses the plan's alternative form and also
+checks that the buyer's charge really reached `REFUNDED`, not merely that the listing changed state
+(the unused `delivery_timed_out` ghost was subsequently removed from `defs.pml` and `Marketplace()`).
 
 ### 3.3 Non-vacuity
 
@@ -116,8 +117,7 @@ The properties are complementary, not redundant.
 
 ## 4. Naive Model and Injected Defects (`models/01_naive.pml`)
 
-`01_naive.pml` is identical to `02_final.pml` (same `defs.pml`, same Seller/Buyer, same hooks,
-same `properties.pml`) except for five tagged defects. Each defect is a plausible developer mistake:
+`01_naive.pml` is identical to `02_final.pml` (sharing `defs.pml` with `REPLY_BUYER`/`HANDLE_REFUND_OK` helpers, `participants.pml` for `Seller`/`Buyer`, `properties.pml` for LTL claims, and the `OBS_*` hooks) except for five tagged defects. Each defect is a plausible developer mistake:
 
 | Tag | Where | Defect | Breaks |
 | :--- | :--- | :--- | :--- |
@@ -282,4 +282,8 @@ These were found empirically on SPIN 6.5.1 and affect `scripts/run_checks.sh`:
 5. **Shortest trails.** Use `gcc -DSAFETY -DBFS` for counterexamples that go into the report.
 6. **Trail naming and replay.** `trails/01_naive_<prop>.trail`; replay with
    `spin -t -k <trail> -c|-p -g -l models/01_naive.pml`. A trail is only valid for the exact model
-   text that produced it, so regenerate trails whenever `01_naive.pml`, `defs.pml` or `properties.pml` change.
+   text that produced it, so regenerate trails whenever `01_naive.pml`, `defs.pml`, `participants.pml`, or `properties.pml` change.
+7. **Multi-listing scalability (`models/03_two_listings.pml`).** Pass `-DK=1` to `spin -a -DK=1`
+   (not `gcc`). With compact `[4]/[2]/[2]` channels, `M = 2, N = 2, K = 1` safety/deadlock checks run
+   exhaustively under `-DCOLLAPSE` in `795.2 MB` (`11.58M` states), and `L3` passes under
+   `-DBITSTATE -DNFAIR=3` (`32.7M` states, `77.2 MB`). Bump to `-DNFAIR=4` if scaling `03_two_listings.pml` to `N >= 3`.

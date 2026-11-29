@@ -3,7 +3,7 @@
 **Author:** Nguyen Quoc Khang (M1, `10423055`) · **Branch:** `main` (`feat/marketplace` merged via PR #5)  
 **Specification:** [Revised Project Proposal](revised_project_proposal.md), Sections 4–7  
 **Role Contract:** [Role Execution Plan](temp_role_execution_plan.md), Section 3  
-**Models:** [`models/defs.pml`](../models/defs.pml), [`models/02_final.pml`](../models/02_final.pml), [`models/01_naive.pml`](../models/01_naive.pml)
+**Models:** [`models/defs.pml`](../models/defs.pml), [`models/participants.pml`](../models/participants.pml), [`models/02_final.pml`](../models/02_final.pml), [`models/01_naive.pml`](../models/01_naive.pml)
 
 ---
 
@@ -37,6 +37,7 @@ flowchart LR
 | **Seller Reply Queue** | `chan seller_ch = [2] of { mtype:msg }` | Strictly 1-to-1 replies (`withdraw_ok/fail`, `deliver_ok/fail`) to `Seller`. |
 | **Payment Channels** | `chan pay_req = [2] of { mtype:msg, byte, byte }`<br>`chan pay_resp = [2] of { mtype:msg, byte, byte }` | Asynchronous bidirectional command/response link (`charge`, `payout`, `refund` $\leftrightarrow$ `charge_ok/fail`, `payout_ok`, `refund_ok`) carrying `(b, r)`. |
 | **Core Listing State** | `mtype:state ticket_state = AVAILABLE;`<br>`byte current_buyer = NO_BUYER;`<br>`byte current_res_id = NO_RES;`<br>`byte next_res_id = 1;`<br>`bool deliveryConfirmed = false;` | Owned exclusively by `Marketplace()`. `current_buyer` and `current_res_id` track the active reservation in `RESERVED` and remain permanently latched to the winning buyer once `PAID` is entered (`S1`). |
+| **Shared Inline Helpers** | `REPLY_BUYER(ob, omsg, ores)`<br>`HANDLE_REFUND_OK(ores)` | Shared in `models/defs.pml` so `01_naive.pml` and `02_final.pml` reuse bounds-checked buyer failure replies and stale-refund acknowledgement accounting (`stale_refund_pending--`) without duplicating code. |
 
 ---
 
@@ -68,7 +69,7 @@ stateDiagram-v2
 
 *(Note: Stale `charge_ok(b, r)` replies whose `(b, r)` does not match an active `RESERVED` listing are intercepted in every state—including terminal states in `end_mkt:`—and routed to `pay_req ! refund(b, r)` without mutating `ticket_state`.)*
 
-### 2.1 Complete Transition Matrix (`Marketplace()` in `models/02_final.pml`, Lines 22–236)
+### 2.1 Complete Transition Matrix (`Marketplace()` in `models/02_final.pml`, Lines 22–212)
 
 | Phase / State | Event / Input | Guard Condition | Atomic State & Ghost Updates (`d_step`) | Channel Outputs | Next State | FR / Property |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -79,7 +80,7 @@ stateDiagram-v2
 | **Phase 1:** `RESERVED` | `mkt_req ? cancel(b, r)` | `nfull(pay_req) && ticket_state == RESERVED && b == current_buyer && r == current_res_id && r != NO_RES && b < N` | `current_buyer = NO_BUYER`; `current_res_id = NO_RES`; `ticket_state = AVAILABLE` | `buyer_ch[b] ! cancel_ok(r)` | `AVAILABLE` | FR-8(b), L1 |
 | **Phase 1:** `RESERVED` | Abstract `res_timeout` | `ticket_state == RESERVED` | `current_buyer = NO_BUYER`; `current_res_id = NO_RES`; `ticket_state = AVAILABLE` | *(none)* | `AVAILABLE` | FR-8(c), A6, L1 |
 | **Phase 1:** `PAID` | `mkt_req ? deliver(_, _)` | `nfull(pay_req) && ticket_state == PAID` | `ever_delivered = true`; `ticket_state = DELIVERED` | `seller_ch ! deliver_ok` | `DELIVERED` | FR-10(a), S5 |
-| **Phase 1:** `PAID` | Abstract `delivery_timeout` | `ticket_state == PAID && nfull(pay_req)` | `delivery_timed_out = true`; `ticket_state = REFUNDED` | `pay_req ! refund(current_buyer, current_res_id)` | `REFUNDED` | FR-10(b), A6, L2, L5 |
+| **Phase 1:** `PAID` | Abstract `delivery_timeout` | `ticket_state == PAID && nfull(pay_req)` | `ticket_state = REFUNDED` | `pay_req ! refund(current_buyer, current_res_id)` | `REFUNDED` | FR-10(b), A6, L2, L5 |
 | **Phase 1:** `DELIVERED` | `mkt_req ? confirm(b, r)` | `nfull(pay_req) && ticket_state == DELIVERED && b == current_buyer && r == current_res_id && r != NO_RES && b < N` | `deliveryConfirmed = true`; `ticket_state = SETTLED` | `pay_req ! payout(b, r)`; `buyer_ch[b] ! confirm_ok(r)` | `SETTLED` | FR-11(a), S5, L5 |
 | **Phase 1:** `DELIVERED` | Abstract `confirm_timeout` | `ticket_state == DELIVERED && nfull(pay_req)` | `deliveryConfirmed = true`; `ticket_state = SETTLED` | `pay_req ! payout(current_buyer, current_res_id)` | `SETTLED` | FR-11(b), A6, S5, L5 |
 | **Phase 1 & 2:** *Any* | `pay_resp ? charge_ok(b, r)` *(stale)* | `ticket_state != RESERVED \|\| b != current_buyer \|\| r != current_res_id \|\| r == NO_RES` | `stale_refund_pending++` *(listing state untouched)* | `pay_req ! refund(b, r)` | *(unchanged)* | FR-9, S4, L3, L4 |
@@ -136,8 +137,8 @@ Rather than relying on SPIN's built-in `timeout` keyword (which fires only when 
 
 As M1 owner of `models/defs.pml` and `Marketplace()` in `models/02_final.pml`, I reviewed all collaborative changes merged onto `main`:
 * **`models/defs.pml` (M3 co-sign, PR #4):** Approved. Adding `charge_payer[MAX_RES_ID]`, `LEDGER_OK`, `payout_res`, `violation_bad_withdraw`, and the pre-state `OBS_*` hooks preserves M1's v2 interface cleanly without affecting protocol guards.
-* **`[M3]` annotations inside `Marketplace()` (`models/02_final.pml` L22–L236):** Approved. Wrapping handlers in `atomic { ... }`, clearing dead locals inside those blocks, inserting `OBS_*` calls inside `d_step`, and adding `end_active:` preserve 100% of M1's state-machine logic while making exhaustive `N = 2, K = 2` verification tractable.
-* **M2 integration (`Seller`, `Buyer`, and `models/03_two_listings.pml`, PRs #6–#7):** Approved. Participant commands strictly match FR-3 (1-to-1 replies, no `pay` command) and exercise all races (`reserve` vs. `withdraw`, `cancel` vs. `charge`, `deliver` vs. `delivery_timeout`, `confirm` vs. `confirm_timeout`, and spoofed requests).
+* **`[M3]` annotations inside `Marketplace()` (`models/02_final.pml` L22–L212):** Approved. Wrapping handlers in `atomic { ... }`, clearing dead locals inside those blocks, inserting `OBS_*` calls inside `d_step`, and adding `end_active:` preserve 100% of M1's state-machine logic while making exhaustive `N = 2, K = 2` verification tractable.
+* **M2 integration (`models/participants.pml` via `#include "participants.pml"`, and `models/03_two_listings.pml`, PRs #6–#7):** Approved. Participant commands strictly match FR-3 (1-to-1 replies, no `pay` command) and exercise all races (`reserve` vs. `withdraw`, `cancel` vs. `charge`, `deliver` vs. `delivery_timeout`, `confirm` vs. `confirm_timeout`, and spoofed requests).
 
 ---
 

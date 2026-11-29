@@ -117,7 +117,6 @@ byte sale_buyer  = NO_BUYER;       /* S1: (b, r) latched on the first entry into
 byte sale_res_id = NO_RES;
 bool ever_paid          = false;   /* S1, S3: PAID was entered at least once           */
 bool ever_delivered     = false;   /* S3, S5, L2: DELIVERED was entered                */
-bool delivery_timed_out = false;   /* report/trace aid: PAID -> REFUNDED by timeout     */
 byte stale_refund_pending = 0;     /* L4: stale charge_ok seen, refund_ok not yet seen  */
 byte payout_res = NO_RES;          /* S4: reservation id the seller was paid for (set by PaymentService) */
 
@@ -148,4 +147,27 @@ inline OBS_WITHDRAW() {
 inline OBS_CHARGE_ACCEPT(ob, ores) {
     violation_stale_accept = (violation_stale_accept || ticket_state != RESERVED ||
                               ob != current_buyer || ores != current_res_id || ores == NO_RES)
+}
+
+/* -------------------------------------------------------------------------
+ * Shared Marketplace helpers (used by both 01_naive.pml and 02_final.pml)
+ * ------------------------------------------------------------------------- */
+inline REPLY_BUYER(ob, omsg, ores) {
+    if
+    :: (ob < N) -> buyer_ch[ob] ! omsg(ores)
+    :: else -> skip
+    fi
+}
+
+inline HANDLE_REFUND_OK(ores) {
+    if
+    :: (ores != sale_res_id) ->
+        d_step {
+            if
+            :: (stale_refund_pending > 0) -> stale_refund_pending--
+            :: else -> skip
+            fi
+        }
+    :: else -> skip
+    fi
 }
