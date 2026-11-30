@@ -358,182 +358,159 @@ The script repeats this for each group of checks: deadlock, safety, liveness.
 
 ```bash
 #!/usr/bin/env bash
-# run_checks_simple.sh - Run SPIN deadlock, safety and LTL liveness checks (and a scalability sweep) and log metrics.
-# Usage: ./scripts/run_checks_simple.sh <model.pml> [ltl_property_name | deadlock | scale]
-#   (no 2nd arg)      deadlock check, then S1..S7, then L1..L5
-#   S1..S7 / L1..L5   only that claim
-#   deadlock          only the deadlock check
-#   scale             scalability sweep (N, K and compression variants) with memory/time limits
-# Optional env: N=2 K=2 EXTRA="-DCOLLAPSE" NFAIR=3 SCALE_CFGS="2 1;2 2" SCALE_TIMEOUT=900 SCALE_MEM_MB=6500
+# run_checks_final.sh - run SPIN checks on a model and log the results in a CSV file.
+#
+# Usage:  bash scripts/run_checks_final.sh <model.pml> [what]
+#   what = all (default)  deadlock check, then S1..S7, then L1..L5
+#          S1..S7 / L1..L5   only that claim
+#          deadlock          only the deadlock check
+#          scale             size measurements for several N and K, with memory and time limits
+#
+# Optional settings:  N=2 K=2 EXTRA="-DCOLLAPSE" NFAIR=3 METRICS_FILE=results/metrics.csv
+#                     SCALE_CFGS="2,1 2,2" SCALE_TIMEOUT=900 SCALE_MEM_MB=6500
+#
+# Run it from the repo root. Nothing here stops on a failing check: read the ">>" lines.
 
-set -euo pipefail
-
-if [ $# -lt 1 ]; then
-    echo "Usage: $0 <model.pml> [ltl_name | deadlock | scale]"
+# ---------- 1. Settings ----------
+MODEL="$1"
+WHAT="${2:-all}"
+if [ -z "$MODEL" ] || [ ! -f "$MODEL" ]; then
+    echo "Usage: bash $0 <model.pml> [all|deadlock|S1..S7|L1..L5|scale]"
     exit 1
 fi
 
-MODEL_PATH="$1"
-LTL_NAME="${2:-}"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-RESULTS_DIR="$REPO_ROOT/results"
-TRAILS_NEW="$RESULTS_DIR/trails_new"
-# Own CSV file: its columns are the original ones, so it must not be mixed with the other script's metrics.csv
-METRICS_FILE="${METRICS_FILE:-$RESULTS_DIR/metrics_simple.csv}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+RESULTS="$ROOT/results"
+CSV="${METRICS_FILE:-$RESULTS/metrics_simple.csv}"
+BASE="$(basename "$MODEL" .pml)"
 
-if [ ! -f "$MODEL_PATH" ]; then
-    echo "Error: Model file not found: $MODEL_PATH"
-    exit 1
+EXTRA="${EXTRA--DCOLLAPSE}"      # compression (use EXTRA="" for none)
+NFAIR="${NFAIR:-3}"              # needed for liveness with 6 processes (use 4 for 03_two_listings with N>=3)
+LIMIT=""                         # becomes "timeout <seconds>" in scale mode
+
+DEFS=""
+[ -n "${N:-}" ] && DEFS="$DEFS -DN=$N"
+[ -n "${K:-}" ] && DEFS="$DEFS -DK=$K"
+
+# ---------- 2. Output files ----------
+mkdir -p "$RESULTS" || { echo "Cannot create $RESULTS (permission?)"; exit 1; }
+if [ ! -f "$CSV" ]; then
+    echo "timestamp,model,mode,ltl_property,errors,states_stored,transitions,memory_mb,elapsed_sec" > "$CSV" \
+        || { echo "Cannot write $CSV (permission?)"; exit 1; }
 fi
 
-mkdir -p "$RESULTS_DIR"
-if [ ! -f "$METRICS_FILE" ]; then
-    echo "timestamp,model,mode,ltl_property,errors,states_stored,transitions,memory_mb,elapsed_sec" > "$METRICS_FILE"
-fi
+# delete the files spin and gcc create when the script ends
+trap 'rm -f pan pan.c pan.h pan.b pan.m pan.p pan.t _spin_nvr.tmp "$BASE.pml.trail"' EXIT
 
-MODEL_BASE="$(basename "$MODEL_PATH" .pml)"
-TIMESTAMP="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-
-SAFETY_PROPS="S1 S2 S3 S4 S5 S6 S7"
-LIVENESS_PROPS="L1 L2 L3 L4 L5"
-EXTRA="${EXTRA--DCOLLAPSE}"          # compression on by default; EXTRA="" turns it off
-NFAIR="${NFAIR:-3}"                  # 6 processes need NFAIR=3 for weak fairness (4 for 03_two_listings at N>=3)
-SCALE_TIMEOUT="${SCALE_TIMEOUT:-900}"
-SCALE_MEM_MB="${SCALE_MEM_MB:-6500}"
-LIM_TIME=0; LIM_MEM=0                # 0 = no limit (only scale mode sets limits)
-LAST_ERRORS="NA"
-
-# N and K go to spin only (never to gcc: pan.c uses N and M as variable names)
-SPIN_DEFS=()
-[ -n "${N:-}" ] && SPIN_DEFS+=("-DN=$N")
-[ -n "${K:-}" ] && SPIN_DEFS+=("-DK=$K")
-
-cleanup() {
-    rm -f pan pan.c pan.h pan.b pan.m pan.p pan.t _spin_nvr.tmp "$MODEL_BASE.pml.trail"
+# ---------- 3. Helpers ----------
+# compile <gcc flags>: build the verifier (pan) from pan.c
+compile() {
+    gcc -O2 "$@" -o pan pan.c || { echo "gcc failed"; exit 1; }
 }
-trap cleanup EXIT
 
-extract_and_log() {
-    local mode="$1"
-    local ltl_prop="$2"
-    local log_file="$3"
+# num <pattern>: last number found in the lines of $log that match the pattern
+num() {
+    grep -oE "$1" "$log" | tail -n1 | grep -oE '[0-9.]+(e[+-][0-9]+)?' | tail -n1
+}
 
-    local errors states transitions memory elapsed
-    errors="$(grep -oE 'errors: [0-9]+' "$log_file" | awk '{print $2}' | tail -n1 || echo "NA")"
-    states="$(grep -oE '[0-9.e+]+ states, stored' "$log_file" | awk '{print $1}' | tail -n1 || echo "NA")"
-    transitions="$(grep -oE '[0-9.e+]+ transitions' "$log_file" | awk '{print $1}' | tail -n1 || echo "NA")"
-    memory="$(grep -oE '[0-9.]+[[:space:]]+total actual memory usage' "$log_file" | awk '{print $1}' | tail -n1 || echo "NA")"
-    elapsed="$(grep -oE 'elapsed time [0-9.]+ seconds' "$log_file" | awk '{print $3}' | tail -n1 || echo "NA")"
+# run_check <mode> <name> [pan options]: run pan once, then log the numbers and keep a trail if it failed
+run_check() {
+    mode="$1"; name="$2"; shift 2
+    log="$RESULTS/${BASE}_${name}.log"
+    rm -f "$BASE.pml.trail"
 
-    # If pan did not finish (time or memory limit), keep the last progress figures instead
-    if [ -z "$errors" ] || [ "$errors" = "NA" ]; then
+    $LIMIT ./pan "$@" | tee "$log"          # show the full pan output and keep it
+
+    errors=$(num 'errors: [0-9]+')
+    if [ -n "$errors" ]; then               # pan finished
+        states=$(num '[0-9.e+]+ states, stored')
+        trans=$(num '[0-9.e+]+ transitions')
+        mem=$(num '[0-9.]+[[:space:]]+total actual memory usage')
+        secs=$(num 'elapsed time [0-9.]+ seconds')
+    else                                    # pan was stopped (time or memory limit): use its last progress line
         errors="NA"
-        states="$(grep -oE 'States= *[0-9.e+]+' "$log_file" | awk '{print $NF}' | tail -n1 || echo "NA")"
-        transitions="$(grep -oE 'Transitions= *[0-9.e+]+' "$log_file" | awk '{print $NF}' | tail -n1 || echo "NA")"
-        memory="$(grep -oE 'Memory= *[0-9.]+' "$log_file" | awk '{print $NF}' | tail -n1 || echo "NA")"
-        elapsed="$(grep -oE 't= *[0-9.]+' "$log_file" | awk '{print $NF}' | tail -n1 || echo "NA")"
+        states=$(num 'States= *[0-9.e+]+')
+        trans=$(num 'Transitions= *[0-9.e+]+')
+        mem=$(num 'Memory= *[0-9.]+')
+        secs=$(num 't= *[0-9.]+')
     fi
-    LAST_ERRORS="$errors"
 
-    echo "$TIMESTAMP,$MODEL_BASE,$mode,$ltl_prop,$errors,${states:-NA},${transitions:-NA},${memory:-NA},${elapsed:-NA}" >> "$METRICS_FILE"
-    echo ">> $ltl_prop: errors=$errors states=${states:-NA} memory_mb=${memory:-NA} elapsed_sec=${elapsed:-NA}"
-}
+    echo "$(date -u +%Y-%m-%dT%H:%M:%SZ),$BASE,$mode,$name,$errors,${states:-NA},${trans:-NA},${mem:-NA},${secs:-NA}" >> "$CSV"
+    echo ">> $name: errors=$errors states=${states:-NA} memory_mb=${mem:-NA} seconds=${secs:-NA}"
 
-# Keep the counterexample of a failed claim under results/trails_new/ (never over the committed trails/)
-save_trail() {
-    local prop="$1"
-    if [ -f "$MODEL_BASE.pml.trail" ]; then
-        mkdir -p "$TRAILS_NEW"
-        mv "$MODEL_BASE.pml.trail" "$TRAILS_NEW/${MODEL_BASE}_${prop}.trail"
-        echo ">> trail saved: $TRAILS_NEW/${MODEL_BASE}_${prop}.trail"
+    if [ -f "$BASE.pml.trail" ]; then       # a failed claim leaves a trail: keep it, never over trails/
+        mkdir -p "$RESULTS/trails_new"
+        mv "$BASE.pml.trail" "$RESULTS/trails_new/${BASE}_${name}.trail"
+        echo ">> trail saved: results/trails_new/${BASE}_${name}.trail"
     fi
 }
 
-# run_claim <mode> <name> <log> [pan options...] - run ./pan once, log it, save its trail if it failed
-run_claim() {
-    local mode="$1" prop="$2" log_file="$3"
-    shift 3
-    rm -f "$MODEL_BASE.pml.trail"
-    ( [ "$LIM_MEM" -gt 0 ] && ulimit -v $((LIM_MEM * 1024)); timeout "$LIM_TIME" ./pan "$@" ) | tee "$log_file" || true
-    extract_and_log "$mode" "$prop" "$log_file"
-    save_trail "$prop"
-}
+# ---------- 4. Scale mode ----------
+if [ "$WHAT" = "scale" ]; then
+    CONFIGS="${SCALE_CFGS:-2,1 2,2 3,1 4,1 3,2}"          # N,K pairs
+    if [[ "$BASE" == 03_two_listings* ]]; then CONFIGS="${SCALE_CFGS:-2,1}"; fi
 
-# ---------------------------------------------------------------- scalability sweep
-if [ "$LTL_NAME" = "scale" ]; then
-    DEFAULT_CFGS="2 1;2 2;3 1;4 1;3 2"          # "N K" pairs
-    case "$MODEL_BASE" in 03_two_listings*) DEFAULT_CFGS="2 1";; esac
-    IFS=';' read -ra CFGS <<< "${SCALE_CFGS:-$DEFAULT_CFGS}"
+    LIMIT="timeout ${SCALE_TIMEOUT:-900}"                 # stop a run after this many seconds
+    ulimit -v $(( ${SCALE_MEM_MB:-6500} * 1024 ))         # stop a run that needs more memory (MB)
 
-    # scale_run <n> <k> <tag> [gcc flags...]: deadlock check for one configuration and one flag variant
-    scale_run() {
-        local n="$1" k="$2" tag="$3"
-        shift 3
-        echo "=== scale N=$n K=$k [$tag] ==="
-        spin -a -DN="$n" -DK="$k" "$MODEL_PATH"
-        gcc -O2 -DSAFETY -DNOCLAIM "$@" -o pan pan.c
-        LIM_MEM="$SCALE_MEM_MB"; LIM_TIME="$SCALE_TIMEOUT"
-        run_claim "scale" "N${n}_K${k}_${tag}" "$RESULTS_DIR/${MODEL_BASE}_scale_N${n}_K${k}_${tag}.log"
-        LIM_MEM=0; LIM_TIME=0
-    }
+    for cfg in $CONFIGS; do
+        n="${cfg%,*}"
+        k="${cfg#*,}"
+        spin -a -DN="$n" -DK="$k" "$MODEL" || { echo "spin failed"; exit 1; }
 
-    for cfg in "${CFGS[@]}"; do
-        read -r n k <<< "$cfg"
-        scale_run "$n" "$k" collapse -DCOLLAPSE
-        if [ "$LAST_ERRORS" != "NA" ]; then      # finished: also measure the comparison variants
-            scale_run "$n" "$k" noreduce -DCOLLAPSE -DNOREDUCE
-            scale_run "$n" "$k" nocompress
-        fi
-        scale_run "$n" "$k" bitstate -DBITSTATE   # not exhaustive
+        for tag in collapse noreduce bitstate; do
+            if [ "$tag" = "collapse" ]; then flags="-DCOLLAPSE"; fi
+            if [ "$tag" = "noreduce" ]; then flags="-DCOLLAPSE -DNOREDUCE"; fi   # partial-order reduction off
+            if [ "$tag" = "bitstate" ]; then flags="-DBITSTATE"; fi              # not exhaustive
+            echo "=== scale N=$n K=$k [$tag] ==="
+            compile -DSAFETY -DNOCLAIM $flags
+            run_check scale "N${n}_K${k}_${tag}"
+        done
     done
-
-    echo "=== Done. Metrics appended to $METRICS_FILE ==="
+    echo "=== Done. Results in $CSV ==="
     exit 0
 fi
 
-# ---------------------------------------------------------------- normal checks
-RUN_DEADLOCK=0; RUN_SAFETY=""; RUN_LIVENESS=""
-case "$LTL_NAME" in
-    "")        RUN_DEADLOCK=1; RUN_SAFETY="$SAFETY_PROPS"; RUN_LIVENESS="$LIVENESS_PROPS" ;;
-    deadlock)  RUN_DEADLOCK=1 ;;
-    S[0-9]*)   RUN_SAFETY="$LTL_NAME" ;;
-    L[0-9]*)   RUN_LIVENESS="$LTL_NAME" ;;
-    *)         echo "Error: unknown second argument: $LTL_NAME (use S1..S7, L1..L5, deadlock or scale)"; exit 1 ;;
-esac
-
-echo "=== [1/4] Generating verifier with spin -a: $MODEL_PATH ==="
-spin -a "${SPIN_DEFS[@]}" "$MODEL_PATH"
-
-echo "=== [2/4] Deadlock check (-DSAFETY -DNOCLAIM) ==="
-if [ "$RUN_DEADLOCK" = 1 ]; then
-    gcc -O2 -DSAFETY -DNOCLAIM $EXTRA -o pan pan.c
-    run_claim "deadlock" "none" "$RESULTS_DIR/${MODEL_BASE}_deadlock.log"
+# ---------- 5. Decide what to run ----------
+do_deadlock=0
+safety=""
+liveness=""
+if   [ "$WHAT" = "all" ];      then do_deadlock=1; safety="S1 S2 S3 S4 S5 S6 S7"; liveness="L1 L2 L3 L4 L5"
+elif [ "$WHAT" = "deadlock" ]; then do_deadlock=1
+elif [[ "$WHAT" == S[1-7] ]];  then safety="$WHAT"
+elif [[ "$WHAT" == L[1-5] ]];  then liveness="$WHAT"
 else
-    echo "(skipped)"
+    echo "Unknown option: $WHAT (use all, deadlock, S1..S7, L1..L5 or scale)"
+    exit 1
 fi
 
-echo "=== [3/4] Safety check (-DSAFETY) ==="
-if [ -n "$RUN_SAFETY" ]; then
-    gcc -O2 -DSAFETY $EXTRA -o pan pan.c
-    for prop in $RUN_SAFETY; do
-        run_claim "safety" "$prop" "$RESULTS_DIR/${MODEL_BASE}_${prop}.log" -N "$prop"
+# ---------- 6. Run ----------
+echo "=== [1/4] spin -a: $MODEL ==="
+spin -a $DEFS "$MODEL" || { echo "spin failed"; exit 1; }
+
+echo "=== [2/4] Deadlock check ==="
+if [ $do_deadlock = 1 ]; then
+    compile -DSAFETY -DNOCLAIM $EXTRA
+    run_check deadlock deadlock
+fi
+
+echo "=== [3/4] Safety checks ==="
+if [ -n "$safety" ]; then
+    compile -DSAFETY $EXTRA
+    for p in $safety; do
+        run_check safety "$p" -N "$p"
     done
-else
-    echo "(skipped)"
 fi
 
-echo "=== [4/4] Liveness / acceptance-cycle check (-a -f) ==="
-if [ -n "$RUN_LIVENESS" ]; then
-    gcc -O2 -DNFAIR="$NFAIR" $EXTRA -o pan pan.c
-    for prop in $RUN_LIVENESS; do
-        run_claim "liveness" "$prop" "$RESULTS_DIR/${MODEL_BASE}_${prop}.log" -a -f -N "$prop"
+echo "=== [4/4] Liveness checks (weak fairness) ==="
+if [ -n "$liveness" ]; then
+    compile -DNFAIR="$NFAIR" $EXTRA
+    for p in $liveness; do
+        run_check liveness "$p" -a -f -N "$p"
     done
-else
-    echo "(skipped)"
 fi
 
-echo "=== Done. Metrics appended to $METRICS_FILE ==="
+echo "=== Done. Results in $CSV ==="
 ```
 
 ## A.4 Block-by-block explanation
