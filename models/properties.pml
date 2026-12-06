@@ -17,6 +17,14 @@
  *  - Any ltl block disables pan's deadlock check ("invalid end states -
  *    (disabled by never claim)"). Check deadlocks separately with a build
  *    compiled with -DNOCLAIM.
+ *  - What the claims can see: SPIN evaluates a claim after each transition,
+ *    and a non-blocking atomic block or d_step counts as ONE transition
+ *    (checked: atomic { x = 1; x = 0 } satisfies [] (x == 0)). "Every
+ *    reachable state" therefore means every state between atomic blocks.
+ *    models/04_no_atomic.pml, where only single logical changes are d_steps,
+ *    gives the same results (docs/m3_ltl_and_counterexamples.md, Section 3).
+ *  - Every property has been shown to FAIL on some faulty model (naive model
+ *    or a single-fault mutant), so none of them holds vacuously (same doc).
  */
 
 /* ---------------------------------------------------------------- Safety -- */
@@ -31,7 +39,9 @@ ltl S1 {
 
 /* S2 Mutual Exclusion of Reservations: a reservation is only granted from
  * AVAILABLE with no holder, and a RESERVED listing always has exactly one
- * well-defined holder (b, r). */
+ * well-defined holder (b, r). The model has a single current_buyer, so "two
+ * holders at once" cannot be represented; S2 therefore checks that no grant
+ * ever overwrites a holder (the observer judges each grant). */
 ltl S2 {
     [] ( !violation_mutex_reserve &&
          (ticket_state == RESERVED -> (current_buyer != NO_BUYER && current_res_id != NO_RES)) )

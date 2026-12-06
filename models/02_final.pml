@@ -8,9 +8,18 @@
  * Lines tagged [M3] inside M1's section were added by M3 and do not change
  * the protocol logic:
  *   - OBS_* calls: ghost observers (they only write violation_* ghosts);
- *   - atomic { ... } around each message handler: Assumption 3 / FR-2
- *     ("the marketplace handles one message to completion before the next")
- *     made explicit, which removes meaningless interleavings;
+ *   - atomic { ... } around each message/timeout handler. Justification
+ *     (reduction argument, Lipton 1975): each handler is
+ *         [receive on a channel only the Marketplace reads]
+ *         [exactly ONE d_step that other processes / the claims can see]
+ *         [sends on channels only the Marketplace writes]
+ *     plus local bookkeeping. Moving the receive later and the sends earlier
+ *     never changes what another process can observe, so making the handler
+ *     atomic removes only orderings that are equivalent to explored ones.
+ *     Caveat: channels are bounded; mkt_req[4] holds at most N+1 requests
+ *     (one per participant), so it is never full for N <= 3.
+ *     Cross-check: models/04_no_atomic.pml (no atomic anywhere) gives the
+ *     same 13 results (docs/m3_ltl_and_counterexamples.md, Section 3);
  *   - msg = 0; b = 0; r = 0 at the end of a handler: clears dead locals so
  *     that states differing only in "last message seen" are merged.
  * The M2 section (`Seller` & `Buyer`) follows the v2 contract in
@@ -206,7 +215,11 @@ end_mkt:
 /* === M1 SECTION END: Marketplace === */
 
 /* === M2 SECTION START: Participants (Seller & Buyer) === */
+#ifdef SPLIT_PARTICIPANTS   /* [M3] optional: spin -a -DSPLIT_PARTICIPANTS (default build unchanged) */
+#include "participants_split.pml"
+#else
 #include "participants.pml"
+#endif
 /* === M2 SECTION END: Participants (Seller & Buyer) === */
 
 /* === M3 SECTION START: PaymentService === */
@@ -225,6 +238,14 @@ end_mkt:
  * violation_dup_settlement ghost, so S6 reports the protocol error.
  * A refund must name the buyer who was actually charged for r (checked
  * against charge_payer[r]), so money can never be refunded to someone else.
+ *
+ * Atomicity (two levels, both justified):
+ *   - d_step around each ledger transfer: Assumption 7. A transfer is one
+ *     bank transaction; a state with money "in the air" does not exist in
+ *     the real system, so it must not exist in the model either.
+ *   - atomic around each request: [receive on pay_req, read only here]
+ *     [one ledger d_step] [send on pay_resp, written only here]. Same
+ *     reduction argument as the Marketplace handlers (see the file header).
  */
 proctype PaymentService() {
     mtype:msg cmd;

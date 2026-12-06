@@ -37,6 +37,8 @@
  * another handler of the same process. Splitting handlers would only expose
  * torn intermediate states to the never claim (a modelling artefact, not a
  * protocol bug), so the injected defects are guard/logic defects instead.
+ * The atomic handlers are justified exactly as in 02_final.pml (header
+ * there); they are kept identical so each counterexample isolates one bug.
  */
 
 #include "defs.pml"
@@ -225,7 +227,11 @@ end_mkt:
 /* === M1 SECTION END: Naive Marketplace === */
 
 /* === M2 SECTION START: Participants (Seller & Buyer) === */
+#ifdef SPLIT_PARTICIPANTS   /* same optional switch as 02_final.pml */
+#include "participants_split.pml"
+#else
 #include "participants.pml"
+#endif
 /* === M2 SECTION END: Participants (Seller & Buyer) === */
 
 

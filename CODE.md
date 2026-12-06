@@ -376,7 +376,7 @@ Inside each `do`, **every enabled branch is a possibility SPIN explores**. If a 
 ```
 
 * **Guard `nfull(pay_req) && nempty(mkt_req)`:** take a command only if one is waiting **and** there is room to send to the PaymentService. Handling a command may send `charge` or `payout`. Without `nfull(pay_req)` there is a circular wait: the Marketplace blocks sending to a full `pay_req`, while the PaymentService blocks sending to a full `pay_resp` that only the Marketplace reads. That would be a deadlock ([M1 doc §3.3](docs/m1_architecture_and_marketplace.md)).
-* **`atomic`:** Assumption 3 ("one message to completion") made explicit. It also removes meaningless interleavings in the middle of a handler, a big state-space saving.
+* **`atomic`:** the handler is "receive on a channel only the Marketplace reads → one `d_step` other processes can see → sends on channels only the Marketplace writes". Lipton's reduction argument says such a block can be made atomic without hiding behaviour: moving the receive later or the sends earlier changes nothing another process can observe. Assumption 3 alone would **not** justify it (Assumption 3 only says the Marketplace does not interleave with itself). Checked: `models/04_no_atomic.pml` (no atomic anywhere) gives the same 13 results at K = 1 ([M3 doc §3](docs/m3_ltl_and_counterexamples.md)).
 * **`msg = 0; b = 0; r = 0; assigned_r = 0`:** these locals are dead after the handler. Resetting them inside the atomic means two states that differ only in "which message was handled last" become identical and are stored once. Measured: K = 1 went from 1,478,263 to 298,241 states.
 
 **reserve** (FR-4, FR-6), [02_final.pml:39-54](models/02_final.pml#L39-L54):
@@ -975,7 +975,7 @@ To check robustness: a buyer that is not the holder sends `cancel` or `confirm` 
 Locals are part of the state. After a handler they hold leftover values that no longer matter, so states that differ only in leftovers would be stored separately. Resetting inside the atomic merges them. Resetting with separate statements made things worse (more interleaving points).
 
 **Q-B11. (All) Do the `atomic` blocks hide real concurrency bugs?**
-No. They only group steps of **one** process that the spec says are indivisible (Assumption 3) or that are purely local. Different processes still interleave at every message boundary, so all the races of proposal §5 remain. The witness claims confirm the races are still reachable.
+Not in our checks, and here is the evidence (the teacher asked for exactly this). (1) The Marketplace and PaymentService handlers each contain only **one** action other processes can see (receive first, sends last), so Lipton's reduction argument covers them. (2) The participants' "check the state → send" blocks contain **two** visible actions (reading `ticket_state` and appending to the shared `mkt_req`), so the argument does not cover them; we checked them by experiment instead. (3) `models/04_no_atomic.pml`, with no atomic at all, passes all 13 checks at K = 1, and the split-participant build (`-DSPLIT_PARTICIPANTS`) passes them at N = 2, K = 2. K = 1 alone is not enough: the ABA scenario (S4) needs a buyer to reserve twice. Note also that a claim does not see the inside of an atomic block, so "every state" means every state between atomic blocks ([M3 doc §3](docs/m3_ltl_and_counterexamples.md)).
 
 **Q-B12. (M1) Is the timeout model realistic? A timeout can fire immediately.**
 It is an over-approximation: every possible timing, including very short timeouts, is explored. For safety this is sound: if no timing breaks a property, no real timing will. It could only produce "unrealistic" counterexamples, and we got none on the final model.
@@ -1117,7 +1117,7 @@ The number of global states grows roughly exponentially with the number of proce
 
 | Technique | Exact? | What it does |
 | :--- | :---: | :--- |
-| `atomic` / `d_step` | yes (justified by Assumption 3, FR-2) | removes meaningless interleavings inside one process |
+| `atomic` / `d_step` | yes for our blocks (reduction argument + `04_no_atomic.pml` cross-check, M3 doc §3) | removes orderings equivalent to explored ones; restricts interleaving if misused |
 | Partial-order reduction (default) | yes (no `X`, allowed channel predicates) | skips orderings of independent steps |
 | `-DCOLLAPSE` | yes | lossless compression of stored states |
 | `-DMA=n` | yes | minimised automaton storage: less memory, much slower |
