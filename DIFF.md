@@ -1,0 +1,241 @@
+# DIFF.md: What M3 Changed on `feat/payment-ltl-v2`
+
+**Author:** Truong Thien Nhan (M3) · **Date:** 6 December 2026
+**Branch:** `feat/payment-ltl-v2` (starts from `main` at `9bf3717`) · **Change commit:** `e6e7b56`
+**Status:** not merged. The leader reviews and decides.
+
+---
+
+## 1. Summary
+
+* **Why:** the teacher's report feedback says atomic sections hide interleavings, so they must
+  be **as small as possible and justified**, and she will **re-run our results herself**.
+* **What I did:** justified every atomic block I own, tested by experiment whether our atomic
+  blocks hide any error (they don't), and rewrote my report section (requirements, properties,
+  verification evidence) so it can be pasted into the final report.
+* **What did NOT change:** the protocol logic, the 12 LTL formulas and the default verified
+  model. **All existing numbers stay valid:** `results/metrics_final.csv`, the trails in
+  `trails/` and `results/`, and the scalability results. Nobody has to re-run anything unless
+  M2 decides to switch the participants (§5).
+* **Scope:** I only changed M3's own files and `[M3]`-tagged lines. Items for other members are
+  listed in §6 as suggestions, not done.
+
+## 2. The Problem in Plain Words
+
+`atomic { ... }` lets one process run several steps while all other processes wait. That
+removes interleavings, so SPIN checks fewer orderings. A second effect we confirmed on SPIN
+6.5.1: **the LTL claims cannot see the states inside an atomic block.** A block
+`atomic { x = 1; x = 0 }` passes `[] (x == 0)`, while the same two statements without `atomic`
+fail it.
+
+Each atomic block therefore needs a reason. The standard reason is **Lipton's reduction
+theorem** (1975): a block may be made atomic if it is
+"receive first → **at most one** action that other processes can see → sends last".
+
+| Our atomic blocks | Shape | Covered by the theorem? |
+| :--- | :--- | :--- |
+| Marketplace handlers (`[M3]` lines) | receive from its own channel → one `d_step` → sends on its own channels | **yes** |
+| PaymentService handler (M3) | receive `pay_req` → one ledger `d_step` → send `pay_resp` | **yes** |
+| Buyer / Seller "check state → send → wait" (M2) | reads global `ticket_state` **and** sends on shared `mkt_req` (two visible actions) | **no**, so it was checked by experiment instead (§4) |
+
+Before this change, our documents justified the handler blocks with "Assumption 3". That is not
+enough: Assumption 3 only says the Marketplace does not interleave **with itself**. It does not
+say the other processes may not run in the meantime.
+
+## 3. File-by-File Changes
+
+### 3.1 `models/02_final.pml` (+27 / −3): comments and one optional switch
+
+1. **File header, `[M3]` paragraph:** the old justification ("Assumption 3 / FR-2 made
+   explicit") is replaced by the reduction argument, the bounded-channel caveat, and a
+   pointer to the cross-check model.
+2. **PaymentService comment:** explains its two levels of atomicity:
+   * `d_step` per ledger transfer = Assumption 7 (a bank transaction has no half-done state);
+   * `atomic` per request = reduction argument (receive → one `d_step` → send).
+3. **Optional switch in the M2 include line** (flagged `[M3]`):
+
+   ```c
+   #ifdef SPLIT_PARTICIPANTS
+   #include "participants_split.pml"
+   #else
+   #include "participants.pml"     /* default: exactly as before */
+   #endif
+   ```
+
+   Without `-DSPLIT_PARTICIPANTS` the model is **identical to before**. I checked this: K = 1
+   still gives 164,029 states.
+
+No protocol line was changed.
+
+### 3.2 `models/01_naive.pml` (+6)
+
+* The same optional switch as in `02_final.pml`, so the naive model can follow if M2 switches.
+* One header sentence: the naive model's atomic handlers are justified like the final model's.
+
+The default build is unchanged. All four trails in `trails/` still replay, ending at
+54 / 44 / 44 / 38 steps as before.
+
+### 3.3 `models/properties.pml` (+10 / −2): comments only, formulas unchanged
+
+* Header: "every reachable state" means **every state between atomic blocks**, and every
+  property has been shown to fail on some faulty model (so none passes vacuously).
+* S2 comment: the model has only one `current_buyer`, so "two holders at once" cannot be
+  represented. S2 checks that no grant ever overwrites a holder.
+
+### 3.4 `models/participants_split.pml` (new, 79 lines): a proposal for M2
+
+Same Seller and Buyer as `participants.pml` (same choices, flags, bounds and spoofing). The
+only difference is where atomic blocks end, so that **each block contains at most one action
+other processes can see**:
+
+```c
+:: atomic { (attempts < K && ticket_state == AVAILABLE) -> attempts++ };  /* read the state      */
+   mkt_req ! reserve(id, NO_RES);                                          /* send: its own step  */
+   atomic { buyer_ch[id] ? reply, tmp_r; ...decide, maybe send cancel... } /* receive own reply   */
+```
+
+It is **not used** unless you build with `spin -a -DSPLIT_PARTICIPANTS`. M2 decides (§5).
+
+### 3.5 `models/04_no_atomic.pml` (new, 247 lines): the atomicity cross-check
+
+A copy of the final model with **no atomic at all**, except in `init`, where it only starts the
+processes. `d_step` is kept only where one logical change happens at once: a listing
+transition together with its ghost update, and a ledger transfer. Same `defs.pml`, same
+`properties.pml`, same protocol logic.
+
+* If `02_final.pml`'s protocol logic ever changes, this file must be updated to match.
+* Run it with the normal script at K = 1 (K = 2 does not fit in memory):
+  `K=1 bash scripts/run_checks_final.sh models/04_no_atomic.pml`
+
+### 3.6 `CODE.md` (3 lines)
+
+* Marketplace handler notes: the `atomic` bullet now gives the reduction argument instead of
+  "Assumption 3".
+* **Q-B11** ("Do the atomic blocks hide bugs?"): the old answer said the blocks are "purely
+  local". That was wrong for the participant blocks. The new answer gives the evidence of §4.
+* **Q-I2** table: the `atomic` / `d_step` row is updated to match.
+
+### 3.7 `docs/m3_ltl_and_counterexamples.md` (rewritten, report-ready)
+
+It now follows the teacher's four report parts and can be pasted into the final report:
+
+| § | Content | Report part |
+| :--- | :--- | :--- |
+| 1 | **Final FR-1 … FR-13** and **assumptions A1 … A9** (changes marked) | 1 |
+| 2 | Ghost variables, the 12 formulas, which faulty model breaks each property | 1, 3 |
+| 3 | **Atomic sections:** inventory of every block in the model, the reduction argument, cross-check results | 2 |
+| 4 | PaymentService design decisions | 2 |
+| 5 | **S4, S7, L3 in detail** (requirement, formula, how verified, result) | 3 |
+| 6 | Summary of all results, commands to reproduce | 3 |
+| 7 | Discussion: findings, impact of assumptions, limitations | 4 |
+| 8 | Naive model and counterexamples | 3 |
+| 9 | Notes for teammates (**not** for the report) | none |
+
+**Changes to the requirements** (§1 of that doc), relative to the proposal:
+
+| ID | Change |
+| :--- | :--- |
+| FR-2 | "single sequential Marketplace process; the other processes keep running meanwhile" (no longer worded as atomicity) |
+| FR-3 | replies are also sent after the listing is final; checked by the **deadlock check** |
+| FR-6 | the Marketplace sends `charge` itself; there is no "pay" command |
+| FR-8 | cancel/timeout do **not** refund; a late successful charge is refunded by FR-9 |
+| FR-11 | payout names the sale's `(b, r)` |
+| **FR-13 (new)** | the payment service's rules (charge or decline; settle only a held charge, once, refund to the payer; always answer). S6 and S7 rely on it; before, it was only an assumption |
+| A3 | reworded like FR-2 |
+| A6 | timeouts are untimed (may fire at any moment) |
+| **A8 (new)** | participants read the listing state directly (abstraction of a status page) |
+| **A9 (new)** | weak fairness for liveness (SPIN `-f`, per process) |
+
+## 4. Evidence (all runs on SPIN 6.5.1, `-DCOLLAPSE`)
+
+### 4.1 Do the atomic blocks hide an error?
+
+| Build | Atomic kept | N = 2, K = 1 | N = 2, K = 2 |
+| :--- | :--- | :--- | :--- |
+| `02_final.pml` (default, unchanged) | all | 164,029 states, 13 / 13 pass | 12,427,383 states, 13 / 13 pass |
+| `02_final.pml -DSPLIT_PARTICIPANTS` | handlers only | 226,815 states, deadlock-free | 16,993,773 states, **13 / 13 pass** |
+| `04_no_atomic.pml` | none | 9,648,423 states, **13 / 13 pass** | too large |
+
+**Answer: no.** Removing all atomic blocks (K = 1) or the participants' unjustified ones
+(K = 2) changes no result. The atomic blocks only make K = 2 affordable: without them, K = 1
+already needs 59 times more states.
+
+Split build at K = 2, liveness details: L1 22.5 M states, L2 20.4 M, L3 31.0 M (2.5 GB,
+19 min), L4 31.7 M (2.6 GB, 14 min), L5 19.4 M. All 0 errors.
+
+**K = 1 alone is not enough.** With one attempt per buyer, the ABA scenario behind S4 cannot
+happen. A copy with BUG-2 injected passes S4 at K = 1, with exactly the same state count. At
+K = 2 the same bug is found after 49 states (split build) and 245 states (no-atomic).
+
+### 4.2 Can every property actually fail?
+
+Mutants are copies of `02_final.pml` with one injected fault (not committed; each is a one-line
+change described in the M3 doc §2.3).
+
+| Property | Broken by |
+| :--- | :--- |
+| S1, S4, S5, S6, S7, L2, L3, L4 | naive model (BUG-1 … BUG-5) |
+| S2 | mutant D: reserve accepted without checking `AVAILABLE` (fails after 9 states) |
+| S3 | mutant E: withdraw accepted in any non-final state (fails after 12 states) |
+| L1 | mutant H: no `res_timeout` **and** payment may lose a charge (fails after 201 states) |
+| L5 (and L2) | mutant F: no `delivery_timeout` |
+
+### 4.3 How the assumptions shape the results (for report part 4)
+
+* No `delivery_timeout` → L2 and L5 **fail**: they depend on the timeout assumption (A6).
+* No `res_timeout` → L1 still **holds**, because the payment service always answers (A4).
+* Payment may lose a charge, but the timeout is kept → L1 **holds** (the timeout rescues it).
+* Lost charge **and** no timeout → L1 **fails**. So L1 needs A4 **or** the timeout.
+
+## 5. Decision for M2 (Uy): participant atomic blocks
+
+Your participant blocks are the only atomic blocks the theorem does not cover. Two options:
+
+| | (a) Make the split version the default | (b) Keep `participants.pml` |
+| :--- | :--- | :--- |
+| What changes | copy `participants_split.pml` over `participants.pml`, or make the switch the default | nothing |
+| Report argument | every atomic block is covered by the theorem | participant blocks are justified by experiment (§4.1) |
+| Cost | M4 re-runs the 13 checks and the scalability sweep (state counts change); M3 regenerates the naive trails; numbers in docs and slides change | none |
+
+Both are defensible; (a) matches the teacher's wording ("as small as possible") more closely.
+Either way, please explain the participant blocks in your report section with the reduction
+argument and the evidence in §4.1, not with "atomicity is suspended at the receive".
+
+## 6. Suggestions for Other Members (not done by me)
+
+* **M1 (Khang):** your §3.2 justifies the handler `atomic` blocks with Assumption 3. Please
+  point to the reduction argument instead (M3 doc §3.3). FR-1 says "ticker" instead of "ticket".
+* **M4 (Kiet):**
+  * your report names `run_checks_simple.sh`, but the committed script is
+    `run_checks_final.sh` (default CSV `metrics_simple.csv`);
+  * `results/metrics_final.csv` has 5 empty rows;
+  * the report should cite one trail set: `trails/` (shortest, BFS) or `results/` (DFS);
+  * optional: add the K = 1 run of `04_no_atomic.pml` to the metrics.
+* **Leader:** the final FR list is in M3 doc §1.1. If the report keeps the proposal's FR-1 …
+  FR-12, it still needs at least the FR-8 money sentence and FR-13, because S6 and S7 depend on
+  them.
+
+## 7. How to Check My Changes Yourself
+
+From the repository root (WSL or Git Bash with `spin` and `gcc`):
+
+```bash
+git fetch && git checkout feat/payment-ltl-v2
+git diff 9bf3717 e6e7b56 --stat                       # the 7 files of this change
+
+# 1. Default model unchanged (K=1 is fast: expect 164029 states, errors=0)
+K=1 bash scripts/run_checks_final.sh models/02_final.pml deadlock
+
+# 2. Cross-check model (expect 9648423 states, errors=0; about 40 s, 0.6 GB)
+K=1 bash scripts/run_checks_final.sh models/04_no_atomic.pml deadlock
+
+# 3. Split build (expect 226815 states at K=1)
+spin -a -DK=1 -DSPLIT_PARTICIPANTS models/02_final.pml
+gcc -O2 -DSAFETY -DNOCLAIM -DCOLLAPSE -o pan pan.c && ./pan
+
+# 4. Trails still replay (expect: trail ends after 54 / 44 / 44 / 38 steps)
+for p in S1 S4 S5 S7; do spin -t -k trails/01_naive_$p.trail models/01_naive.pml | grep "trail ends"; done
+```
+
+The script writes logs to `results/`. Delete the new `*.log` files afterwards if you don't
+want to commit them.
