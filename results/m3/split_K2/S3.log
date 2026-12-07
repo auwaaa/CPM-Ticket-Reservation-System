@@ -1,0 +1,80 @@
+warning: never claim + accept labels requires -a flag to fully verify
+pan: ltl formula S3
+Depth=     284 States=    1e+06 Transitions= 4.12e+06 Memory=   240.195	t=     6.04 R=   2e+05
+Depth=     284 States=    2e+06 Transitions= 8.54e+06 Memory=   296.543	t=     13.5 R=   1e+05
+Depth=     284 States=    3e+06 Transitions=  1.4e+07 Memory=   348.789	t=     22.4 R=   1e+05
+Depth=     284 States=    4e+06 Transitions= 1.95e+07 Memory=   393.222	t=     31.3 R=   1e+05
+Depth=     284 States=    5e+06 Transitions= 2.49e+07 Memory=   441.757	t=     40.5 R=   1e+05
+Depth=     284 States=    6e+06 Transitions= 2.94e+07 Memory=   481.211	t=     48.2 R=   1e+05
+Depth=     284 States=    7e+06 Transitions= 3.38e+07 Memory=   533.652	t=     56.2 R=   1e+05
+Depth=     284 States=    8e+06 Transitions= 3.85e+07 Memory=   582.773	t=     64.8 R=   1e+05
+Depth=     284 States=    9e+06 Transitions= 4.34e+07 Memory=   620.859	t=       74 R=   1e+05
+Depth=     284 States=    1e+07 Transitions= 4.87e+07 Memory=   659.043	t=     83.6 R=   1e+05
+Depth=     284 States=  1.1e+07 Transitions= 5.28e+07 Memory=   709.726	t=     91.9 R=   1e+05
+Depth=     284 States=  1.2e+07 Transitions= 5.71e+07 Memory=   764.804	t=      101 R=   1e+05
+Depth=     284 States=  1.3e+07 Transitions= 6.25e+07 Memory=   819.004	t=      111 R=   1e+05
+Depth=     284 States=  1.4e+07 Transitions= 6.79e+07 Memory=   865.390	t=      122 R=   1e+05
+Depth=     284 States=  1.5e+07 Transitions= 7.35e+07 Memory=   911.875	t=      132 R=   1e+05
+Depth=     284 States=  1.6e+07 Transitions= 7.81e+07 Memory=   951.132	t=      141 R=   1e+05
+Depth=     284 States=  1.7e+07 Transitions= 8.26e+07 Memory=  1003.672	t=      151 R=   1e+05
+Depth=     284 States=  1.8e+07 Transitions= 8.72e+07 Memory=  1051.914	t=      160 R=   1e+05
+Depth=     284 States=  1.9e+07 Transitions= 9.23e+07 Memory=  1090.097	t=      171 R=   1e+05
+Depth=     284 States=    2e+07 Transitions= 9.75e+07 Memory=  1128.281	t=      182 R=   1e+05
+
+(Spin Version 6.5.1 -- 31 July 2020)
+	+ Partial Order Reduction
+	+ Compression
+
+Full statespace search for:
+	never claim         	+ (S3)
+	assertion violations	+ (if within scope of claim)
+	cycle checks       	- (disabled by -DSAFETY)
+	invalid end states	- (disabled by never claim)
+
+State-vector 172 byte, depth reached 284, errors: 0
+ 20303507 states, stored
+ 78462761 states, matched
+ 98766268 transitions (= stored+matched)
+1.5681131e+08 atomic steps
+hash conflicts:  28393712 (resolved)
+
+Stats on memory usage (in Megabytes):
+ 3717.683	equivalent memory usage for states (stored*(State-vector + overhead))
+  958.552	actual memory usage for states (compression: 25.78%)
+         	state-vector as stored = 30 byte + 20 byte overhead
+  128.000	memory used for hash table (-w24)
+   53.406	memory used for DFS stack (-m1000000)
+ 1139.804	total actual memory usage
+
+
+nr of templates: [ 0:globals 1:chans 2:procs ]
+collapse counts: [ 0:2068112 2:16 3:10 4:200 5:17 6:2 9:2 ]
+unreached in proctype Marketplace
+	../defs.pml:158, state 21, "(1)"
+	../02_final_min.pml:158, state 49, "(1)"
+	../02_final_min.pml:158, state 76, "(1)"
+	../02_final_min.pml:106, state 83, "(1)"
+	../02_final_min.pml:149, state 135, "(1)"
+	../02_final_min.pml:188, state 172, "(1)"
+	../02_final_min.pml:205, state 209, "-end-"
+	(7 of 209 states)
+unreached in proctype Seller
+	../participants_min.pml:27, state 21, "-end-"
+	(1 of 21 states)
+unreached in proctype Buyer
+	../participants_min.pml:68, state 45, "-end-"
+	(1 of 45 states)
+unreached in proctype PaymentService
+	../02_final_min.pml:263, state 24, "violation_dup_settlement = 1"
+	../02_final_min.pml:277, state 36, "violation_dup_settlement = 1"
+	../02_final_min.pml:281, state 40, "assert(0)"
+	../02_final_min.pml:286, state 50, "-end-"
+	(4 of 50 states)
+unreached in init
+	(0 of 13 states)
+unreached in claim S3
+	_spin_nvr.tmp:32, state 20, "-end-"
+	(1 of 20 states)
+
+pan: elapsed time 184 seconds
+pan: rate 110135.65 states/second

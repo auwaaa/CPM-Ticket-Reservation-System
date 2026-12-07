@@ -169,8 +169,8 @@ K = 2 the same bug is found after 49 states (split build) and 245 states (no-ato
 
 ### 4.2 Can every property actually fail?
 
-Mutants are copies of `02_final.pml` with one injected fault (not committed; each is a one-line
-change described in the M3 doc §2.3).
+Mutants are copies of `02_final.pml` with one injected fault. Since the update of 7 December
+(§8) they are rebuilt and checked by `scripts/m3_evidence.sh`, described in the M3 doc §2.3.
 
 | Property | Broken by |
 | :--- | :--- |
@@ -235,7 +235,30 @@ gcc -O2 -DSAFETY -DNOCLAIM -DCOLLAPSE -o pan pan.c && ./pan
 
 # 4. Trails still replay (expect: trail ends after 54 / 44 / 44 / 38 steps)
 for p in S1 S4 S5 S7; do spin -t -k trails/01_naive_$p.trail models/01_naive.pml | grep "trail ends"; done
+
+# 5. Mutants and witness claims (about 1 minute; expect "19 OK, 0 UNEXPECTED")
+bash scripts/m3_evidence.sh
 ```
 
 The script writes logs to `results/`. Delete the new `*.log` files afterwards if you don't
 want to commit them.
+
+## 8. Update of 7 December: second check against the teacher's list
+
+I went through the teacher's email point by point again for my part (requirements, properties,
+payment service, verification evidence). Four gaps were found and fixed. Protocol, formulas and
+the default model are still unchanged, so all earlier numbers stay valid.
+
+| Teacher's point | Gap | Fix |
+| :--- | :--- | :--- |
+| Part 1: "main concurrency challenges" | The M3 doc did not say which property checks which hazard. | New M3 doc §1.3: the proposal's five hazards → FRs → properties → the bug or mutant that shows each one. |
+| Part 2: "interaction between processes, synchronisation mechanisms" | The payment service section did not explain its channels. | M3 doc §4: why it is a separate process, `pay_req` / `pay_resp` (buffered, capacity 2), matching on `(b, r)`, `nfull` in the timeout handlers. §3.3 also said `pay_req` is always guarded with `nfull`; only the timeout handlers are, and the sentence now says so. |
+| Part 3: "I will independently check these results" | The mutants and witness claims existed only on my laptop, so the teacher could not re-run them. | New `scripts/m3_evidence.sh` rebuilds 9 mutants and 7 witness claims from the current `02_final.pml` and checks them (19 / 19 as expected). The output is in `results/m3/evidence.txt`. |
+| Part 3: same | The cross-check numbers had no saved SPIN output. | `results/m3/` now holds the raw logs: `04_no_atomic.pml` at K = 1 (re-run from the committed file) and the split build at K = 2. See `results/m3/README.md`. |
+| Part 3: "model configurations" | Not stated in one place. | M3 doc §6 now opens with the base configuration (N, K, balances, channel sizes, SPIN flags). |
+
+**Small things.** S7 in §5.2 now gives its state count. §8 explains why the replay prints one
+step more than the trail length (for S7, `pan` says depth 37 and `spin -t` says 38). Re-running
+the breadth-first search reproduces `trails/01_naive_S7.trail` byte for byte.
+
+**For M4 (Kiet):** `results/m3/` is a new folder. Nothing else under `results/` changed.

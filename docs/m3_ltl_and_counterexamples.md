@@ -58,6 +58,24 @@ assumption, although properties S6 and S7 depend on it.
 | A8 *(new)* | Buyers and the seller decide which request to send by looking at the listing's state (in the model they read `ticket_state` and `current_buyer`; in reality, a status page). The Marketplace never trusts this view and re-checks every request. | A request can always arrive "too late"; all of these cases are explored. |
 | A9 *(new)* | Liveness is checked under weak fairness: a process that stays able to move eventually moves (SPIN `-f`, per process). | Rules out runs where one process is ignored forever. |
 
+### 1.3 Concurrency challenges and the properties that check them
+
+The Marketplace handles one message at a time, but buyers, the seller and the payment service
+run independently and talk to it over buffered channels. Every message can be delayed while
+other things happen. The proposal (§5) names five resulting hazards. Each one is covered by
+requirements and checked by properties:
+
+| Concurrency challenge | Requirements | Checked by | Shown by (naive bug or mutant, §2.3) |
+| :--- | :--- | :--- | :--- |
+| Several buyers reserve at the same time | FR-2, FR-3, FR-4 | S2, S1; deadlock check (every loser gets a reply) | mutant D |
+| Late payment and the ABA problem: an old `charge_ok` arrives after a timeout, cancel or new reservation | FR-4, FR-7, FR-9 | S4, S1, L4 | BUG-2, BUG-1, BUG-5; mutant B |
+| Cancel, withdraw and timeouts race with payment and reserve | FR-5, FR-8, FR-9, FR-13 | S3, S6, S7, L1 | BUG-4; mutants E, H |
+| `deliver` races with the delivery deadline in `PAID` | FR-10, FR-11 | S5, S6, L2, L5 | BUG-3; mutant F |
+| Money in transit between processes | FR-13, A7 | S7 (in every state), L3 | BUG-4, BUG-5; mutant C |
+
+FR-1 (initial state) and FR-12 (at most `K` attempts) hold by construction of the model.
+FR-3 is checked by the deadlock check (§2.2).
+
 ## 2. Properties
 
 ### 2.1 Recording events with ghost variables
@@ -99,31 +117,46 @@ as an invalid end state.
 
 A property that passes only because its situation never happens proves nothing. Each property
 was therefore shown to **fail** on some faulty model: the naive model `01_naive.pml` (§8) or a
-copy of `02_final.pml` with one injected fault (a mutant).
+copy of `02_final.pml` with one injected fault (a mutant). All mutants and witness claims
+below are rebuilt and checked by one script, which takes about a minute:
 
-| Property | Broken by | Mutant change |
-| :--- | :--- | :--- |
-| S1 | naive (BUG-1 + BUG-2) | |
-| S2 | mutant D | reserve accepted without checking `AVAILABLE` |
-| S3 | mutant E | withdraw accepted in any non-final state |
-| S4 | naive (BUG-2); mutant B | `charge_ok` accepted without checking `r` |
-| S5 | naive (BUG-3) | |
-| S6 | naive (BUG-4); mutant A | `confirm_timeout` pays out reservation 1 instead of the active one |
-| S7 | naive (BUG-4) | |
-| L1 | mutant H | `res_timeout` removed **and** the payment service may lose a charge |
-| L2 | naive (BUG-3); mutant F | `delivery_timeout` removed |
-| L3, L4 | naive (BUG-5); mutant C | late `charge_ok` no longer refunded |
-| L5 | mutant F | `delivery_timeout` removed |
+```bash
+bash scripts/m3_evidence.sh      # 19 checks; output kept in results/m3/evidence.txt
+```
 
-Mutant C is instructive: money stuck in escrow is still counted, so S7 holds. Only L3 and L4
-notice that the buyer never gets it back. Safety and liveness are complementary.
-Mutant A shows the same for S4 and S6: the hardened payment service rejects the wrong payout,
-so no money moves and S6 reports it.
+The script makes each mutant from the current `02_final.pml` by an exact text replacement and
+prints the difference, so the mutants cannot drift away from the final model.
 
-Witness claims ("never X", expected to fail) confirm that the important scenarios are
-reachable in the final model: a refund after non-delivery, a settlement with payout, a
-withdrawal, a pending late refund, the ABA situation, two charges held at once, a sale after
-three reservations.
+| Property | Broken by | Mutant change | Result (N = 2) |
+| :--- | :--- | :--- | :--- |
+| S1 | naive (BUG-1 + BUG-2) | | violated |
+| S2 | mutant D | reserve accepted in any non-final state | violated (K = 1) |
+| S3 | mutant E | withdraw accepted in any non-final state | violated (K = 1) |
+| S4 | naive (BUG-2); mutant B | `charge_ok` accepted without checking `r` | violated (K = 2) |
+| S5 | naive (BUG-3) | | violated |
+| S6 | naive (BUG-4); mutant A | `confirm_timeout` pays out reservation 1 instead of the active one | violated (K = 2) |
+| S7 | naive (BUG-4) | | violated |
+| L1 | mutant H | `res_timeout` removed **and** the payment service may lose a charge | violated (K = 1) |
+| L2, L5 | naive (BUG-3, L2 only); mutant F | `delivery_timeout` removed | violated (K = 1) |
+| L3, L4 | naive (BUG-5); mutant C | late `charge_ok` no longer refunded | violated (K = 1) |
+
+Mutant C is instructive: money stuck in escrow is still counted, so S7 **holds** on it (full
+search, K = 1). Only L3 and L4 notice that the buyer never gets the money back. Safety and
+liveness are complementary. Mutant A shows the same for S4 and S6: the hardened payment
+service rejects the wrong payout, so no money moves and S6 reports it.
+
+**Witness claims.** For each important scenario X, the claim "X never happens" is checked on
+the unchanged final model (K = 2). SPIN violates each one, which proves that X is reachable:
+
+| Claim | Scenario X |
+| :--- | :--- |
+| W1 `[] !(ticket_state == REFUNDED)` | refund after non-delivery |
+| W2 `[] !(ticket_state == SETTLED && seller_bal == 1)` | settlement with payout |
+| W3 `[] !(ticket_state == WITHDRAWN)` | the seller withdraws |
+| W4 `[] !(stale_refund_pending > 0)` | a late charge must be refunded |
+| W5 `[] !(ticket_state == RESERVED && current_res_id > 1 && charge_status[current_res_id-1] == CHG_HELD && charge_payer[current_res_id-1] == current_buyer)` | ABA: a buyer holds a new reservation while the charge for the previous one is still held |
+| W6 `[] !(escrow >= 2)` | two charges held at once |
+| W7 `[] !(ever_paid && sale_res_id >= 3)` | a sale after three reservations |
 
 ## 3. Atomic Sections: What We Use and Why
 
@@ -167,7 +200,11 @@ Every Marketplace and PaymentService handler has exactly this shape:
 
 Caveat: channels are bounded, and a receive from a full channel can enable a blocked sender.
 `mkt_req` has room for 4 messages and holds at most one request per participant (N + 1 = 3 for
-N = 2), so it is never full for N ≤ 3. `pay_req` is guarded with `nfull(pay_req)`.
+N = 2), so it is never full for N ≤ 3. If `pay_resp` is full, the payment service waits at its
+send; when the Marketplace's receive frees a slot, that send touches nothing the rest of the
+handler uses, so running the handler first hides no behaviour. A send that finds its channel
+full blocks, and SPIN then suspends the atomic block and lets other processes run. That only
+adds interleavings. The timeout handlers avoid it by checking `nfull(pay_req)` first.
 
 The Buyer and Seller steps do **not** have this shape. "Check `ticket_state`, then send on
 `mkt_req`" contains two visible actions: a read of a shared variable, and a send on a queue
@@ -181,6 +218,8 @@ experiment.
 | `02_final.pml` (the verified model) | all of §3.2 | 164,029 states; 13 / 13 pass | 12,427,383 states; 13 / 13 pass |
 | `02_final.pml -DSPLIT_PARTICIPANTS` | handlers only; every participant block has at most one visible action ([`participants_split.pml`](../models/participants_split.pml)) | 226,815 states; deadlock-free | 16,993,773 states; **13 / 13 pass** (L3: 31.0 M states, 2.5 GB) |
 | [`04_no_atomic.pml`](../models/04_no_atomic.pml) | **none** (only the `d_step`s of single logical changes) | 9,648,423 states; **13 / 13 pass** (L3: 16.5 M states, 1.6 GB) | too large to search exhaustively |
+
+The raw SPIN outputs of both cross-checks are in [`results/m3/`](../results/m3/).
 
 Two conclusions:
 
@@ -201,6 +240,16 @@ The payment service implements FR-13 with an integer ledger. Each buyer starts w
 `INIT_BAL = K` units, so a buyer can fund all `K` attempts. The total is `B0 = N · K`
 (4 in the base configuration). `charge_status[r]` (`NONE → HELD → PAID_OUT | REFUNDED`) and
 `charge_payer[r]` record each charge.
+
+**Interaction and synchronisation.** The payment service is a separate process because a real
+payment gateway answers asynchronously, and that delay causes the late-payment hazard
+(§1.3). Only the Marketplace talks to it. Requests travel on `pay_req` and answers on
+`pay_resp`; both are buffered FIFO channels with room for 2 messages. A buffered channel lets
+the Marketplace go on with timeouts, cancels and new reservations while a charge is still
+pending, which is exactly the situation S4 and L4 are about. Each request
+carries the pair `(b, r)`, so every answer can be matched to one reservation. The timeout
+handlers fire only when `pay_req` has room (`nfull(pay_req)`). The deadlock check confirms
+that the two processes never wait for each other forever.
 
 | Command | Accepted when | Effect, one `d_step` | Reply |
 | :--- | :--- | :--- | :--- |
@@ -250,7 +299,7 @@ steps (§8). The fix is the guard `r == current_res_id`; the late charge is then
 **Verification.** Safety search, `./pan -N S7`. The same predicate is also asserted inside every
 ledger `d_step`.
 
-**Result.** The final model holds. The naive model violates S7 in 37 steps (§8): a buyer
+**Result.** The final model holds (0 errors, 12,427,383 states). The naive model violates S7 in 37 steps (§8): a buyer
 cancels, the bank declines the charge, the naive Marketplace still sends a refund, and the
 naive payment service pays it out of an empty escrow. Final ledger: `2 + 3 + 0 + 0 = 5 ≠ 4`.
 The fix has two layers: cancel does not refund (FR-8), and the payment service refunds only a
@@ -273,9 +322,14 @@ as safety.
 
 ## 6. Summary of All Results
 
-Final model `02_final.pml`, N = 2, K = 2, all builds with `-DCOLLAPSE`. Memory and time are in
+**Base configuration.** One listing, one seller, N = 2 buyers with K = 2 attempts each. Each
+buyer starts with K = 2 units, so the total money is B0 = 4. Channel capacities are 4 for
+`mkt_req` and 2 for all others. SPIN 6.5.1, every build with `-DCOLLAPSE` (lossless
+compression, so the search stays exhaustive). Memory and time are in
 [`results/metrics_final.csv`](../results/metrics_final.csv). They depend on the machine; the
 state counts do not.
+
+Final model `02_final.pml`:
 
 | Check | Build / run | Result | States stored |
 | :--- | :--- | :---: | ---: |
@@ -306,11 +360,13 @@ To reproduce (from the repository root):
 bash scripts/run_checks_final.sh models/02_final.pml          # 13 checks, final model
 bash scripts/run_checks_final.sh models/01_naive.pml S4       # one claim, naive model
 K=1 bash scripts/run_checks_final.sh models/04_no_atomic.pml  # atomicity cross-check
+bash scripts/m3_evidence.sh                                   # mutants and witnesses (§2.3)
 spin -t -k trails/01_naive_S4.trail -c models/01_naive.pml    # replay a counterexample
 ```
 
 The split build (§3.4) needs `-DSPLIT_PARTICIPANTS` at the `spin -a` step, followed by the same
-`gcc` and `pan` commands.
+`gcc` and `pan` commands. The raw outputs of the cross-checks and of the evidence script are in
+[`results/m3/`](../results/m3/).
 
 ## 7. Discussion
 
@@ -324,7 +380,8 @@ The split build (§3.4) needs `-DSPLIT_PARTICIPANTS` at the `spin -a` step, foll
 
 ### 7.2 How the assumptions shape the results
 
-Each check below is a copy of `02_final.pml` with one assumption removed (N = 2, K = 1).
+Each check below is a copy of `02_final.pml` with one assumption removed (N = 2, K = 1),
+rebuilt and checked by `scripts/m3_evidence.sh`.
 
 | Change | L1 | L2 | L5 | Lesson |
 | :--- | :---: | :---: | :---: | :--- |
@@ -378,6 +435,10 @@ The shortest trails (breadth-first search, `gcc -DSAFETY -DBFS`) are in [`trails
   `PAID` (BUG-1). `sale_count = 2`.
 * **S5, 43 steps.** Buyer 1 pays; buyer 0 sends a spoofed `confirm(0, 1)`; it is accepted in
   `PAID` (BUG-3) and the seller is paid without delivery.
+
+Step counts are the depth that `pan` reports. Replaying with `spin -t` prints one more
+("trail ends after 38 steps" for S7). Re-running the breadth-first search reproduces the
+committed trail file exactly (checked for S7).
 
 The depth-first trails produced by the team script are in `results/` (longer, same
 violations). A trail replays only against the exact model text that produced it.

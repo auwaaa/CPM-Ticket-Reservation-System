@@ -1,0 +1,62 @@
+pan: ltl formula S6
+Depth=     252 States=    1e+06 Transitions=  2.7e+06 Memory=   170.429	t=     1.49 R=   7e+05
+Depth=     252 States=    2e+06 Transitions=  5.4e+06 Memory=   210.272	t=     3.08 R=   6e+05
+Depth=     270 States=    3e+06 Transitions= 8.13e+06 Memory=   249.237	t=     4.51 R=   7e+05
+Depth=     270 States=    4e+06 Transitions= 1.09e+07 Memory=   287.421	t=     6.15 R=   7e+05
+Depth=     270 States=    5e+06 Transitions= 1.35e+07 Memory=   327.069	t=     7.74 R=   6e+05
+Depth=     270 States=    6e+06 Transitions= 1.62e+07 Memory=   369.159	t=     9.44 R=   6e+05
+Depth=     270 States=    7e+06 Transitions= 1.89e+07 Memory=   408.808	t=     11.1 R=   6e+05
+Depth=     270 States=    8e+06 Transitions= 2.17e+07 Memory=   447.968	t=     12.8 R=   6e+05
+Depth=     270 States=    9e+06 Transitions= 2.44e+07 Memory=   486.151	t=     14.7 R=   6e+05
+
+(Spin Version 6.5.1 -- 31 July 2020)
+	+ Partial Order Reduction
+	+ Compression
+
+Full statespace search for:
+	never claim         	+ (S6)
+	assertion violations	+ (if within scope of claim)
+	cycle checks       	- (disabled by -DSAFETY)
+	invalid end states	- (disabled by never claim)
+
+State-vector 168 byte, depth reached 270, errors: 0
+  9648423 states, stored
+ 16441628 states, matched
+ 26090051 transitions (= stored+matched)
+       11 atomic steps
+hash conflicts:   2563921 (resolved)
+
+Stats on memory usage (in Megabytes):
+ 1729.873	equivalent memory usage for states (stored*(State-vector + overhead))
+  382.495	actual memory usage for states (compression: 22.11%)
+         	state-vector as stored = 22 byte + 20 byte overhead
+  128.000	memory used for hash table (-w24)
+    0.534	memory used for DFS stack (-m10000)
+  510.956	total actual memory usage
+
+
+nr of templates: [ 0:globals 1:chans 2:procs ]
+collapse counts: [ 0:174484 2:315 3:13 4:142 5:53 6:2 12:1 ]
+unreached in proctype Marketplace
+	models/04_no_atomic.pml:138, state 190, "-end-"
+	(1 of 190 states)
+unreached in proctype Seller
+	models/04_no_atomic.pml:162, state 15, "-end-"
+	(1 of 15 states)
+unreached in proctype Buyer
+	models/04_no_atomic.pml:202, state 34, "-end-"
+	(1 of 34 states)
+unreached in proctype PaymentService
+	models/04_no_atomic.pml:225, state 24, "violation_dup_settlement = 1"
+	models/04_no_atomic.pml:232, state 36, "violation_dup_settlement = 1"
+	models/04_no_atomic.pml:234, state 40, "assert(0)"
+	models/04_no_atomic.pml:237, state 46, "-end-"
+	(4 of 46 states)
+unreached in init
+	(0 of 13 states)
+unreached in claim S6
+	_spin_nvr.tmp:59, state 10, "-end-"
+	(1 of 10 states)
+
+pan: elapsed time 15.7 seconds
+pan: rate 612987.48 states/second
