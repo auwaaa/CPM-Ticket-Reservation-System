@@ -1,14 +1,14 @@
 === Part 1: single-fault mutants of 02_final.pml ===
 
 == A: confirm_timeout pays out reservation 1
-     183c183
+     186c186
      <         pay_req ! payout(current_buyer, current_res_id)
      ---
      >         pay_req ! payout(current_buyer, 1)   /* MUTANT A */
   A wrong payout                     K=2 S6  expected violated got violated (74 states)  OK
 
 == B: charge_ok matched on the buyer only
-     125,126c125,126
+     127,128c127,128
      <             :: (ticket_state == RESERVED && b == current_buyer && r == current_res_id && r != NO_RES) ->
      <                 d_step {
      ---
@@ -17,12 +17,12 @@
   B ABA                              K=2 S4  expected violated got violated (43 states)  OK
 
 == C: late charge_ok not refunded
-     136,137c136
+     138,139c138
      <                 d_step { stale_refund_pending++ };
      <                 pay_req ! refund(b, r)
      ---
      >                 d_step { stale_refund_pending++ }; skip   /* MUTANT C */
-     205,206c204
+     208,209c207
      <             d_step { stale_refund_pending++ };
      <             pay_req ! refund(b, r)
      ---
@@ -48,7 +48,7 @@
   E bad withdraw                     K=1 S3  expected violated got violated (12 states)  OK
 
 == F: no delivery_timeout
-     172,175c172
+     175,178c175
      <     :: atomic { (ticket_state == PAID && nfull(pay_req)) ->          /* [M3] atomic */
      <         ticket_state = REFUNDED;
      <         pay_req ! refund(current_buyer, current_res_id)
@@ -56,10 +56,10 @@
      ---
      >     :: false   /* MUTANT F: delivery_timeout removed */
   F seller never delivers            K=1 L2  expected violated got violated (54 states)  OK
-  F seller never delivers            K=1 L5  expected violated got violated (86 states)  OK
+  F seller never delivers            K=1 L5  expected violated got violated (162 states)  OK
 
 == G: no res_timeout
-     164,169c164
+     167,172c167
      <     :: d_step {
      <         (ticket_state == RESERVED) ->
      <         current_buyer = NO_BUYER;
@@ -71,12 +71,15 @@
   G payment always answers (A4)      K=1 L1  expected holds    got holds    (113451 states)  OK
 
 == H2: charge may be lost, res_timeout kept
-     268a269
-     >             :: skip   /* MUTANT H: charge lost, never answered */
+     277c277,278
+     <                 :: pay_resp ! charge_fail(b, r)    /* gateway declines (Assumption 4: always answers) */
+     ---
+     >                 :: skip   /* MUTANT H: charge lost, never answered */
+     >             :: pay_resp ! charge_fail(b, r)    /* gateway declines (Assumption 4: always answers) */
   H2 timeout rescues it              K=1 L1  expected holds    got holds    (206991 states)  OK
 
 == H: charge may be lost and no res_timeout
-     164,169c164
+     167,172c167
      <     :: d_step {
      <         (ticket_state == RESERVED) ->
      <         current_buyer = NO_BUYER;
@@ -85,9 +88,69 @@
      <     }
      ---
      >     :: false   /* MUTANT G: res_timeout removed */
-     268a264
-     >             :: skip   /* MUTANT H: charge lost, never answered */
+     277c272,273
+     <                 :: pay_resp ! charge_fail(b, r)    /* gateway declines (Assumption 4: always answers) */
+     ---
+     >                 :: skip   /* MUTANT H: charge lost, never answered */
+     >             :: pay_resp ! charge_fail(b, r)    /* gateway declines (Assumption 4: always answers) */
   H reservation never ends           K=1 L1  expected violated got violated (163 states)  OK
+
+== I: confirm_timeout refunds instead of payout
+     186c186
+     <         pay_req ! payout(current_buyer, current_res_id)
+     ---
+     >         pay_req ! refund(current_buyer, current_res_id)   /* MUTANT I */
+  I settled without payout           K=1 L5  expected violated got violated (60 states)  OK
+
+== J: confirm drops b == current_buyer
+     105,106c105,106
+     <             :: (ticket_state == DELIVERED && b == current_buyer && r == current_res_id && r != NO_RES && b < N) ->
+     <                 d_step {
+     ---
+     >             :: (ticket_state == DELIVERED && r == current_res_id && r != NO_RES && b < N) ->   /* MUTANT J */
+     >                 d_step {
+  J spoofed confirm (S5)             K=1 S5  expected violated got violated (1086 states)  OK
+  J wrong-payer payout (S6)          K=1 S6  expected violated got violated (1088 states)  OK
+
+== K: cancel drops (b, r) check
+     79,80c79,80
+     <             :: (ticket_state == RESERVED && b == current_buyer && r == current_res_id && r != NO_RES && b < N) ->
+     <                 d_step {
+     ---
+     >             :: (ticket_state == RESERVED && b < N) ->   /* MUTANT K */
+     >                 d_step {
+  K spoofed cancel                   K=1 S2  expected violated got violated (1784 states)  OK
+
+== L: refund credits wrong buyer
+     298,304c298,299
+     <             :: (b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_HELD && charge_payer[r] == b) ->
+     <                 d_step {
+     <                     escrow--;
+     <                     balance[b]++;
+     <                     charge_status[r] = CHG_REFUNDED;
+     <                     assert(LEDGER_OK)
+     <                 };
+     ---
+     >             :: (b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_HELD) ->   /* MUTANT L */
+     >                 d_step { escrow--; balance[1 - b]++; charge_status[r] = CHG_REFUNDED; assert(LEDGER_OK) };
+  L wrong-buyer refund               K=1 S7  expected violated got violated (18 states)  OK
+
+== M: end_mkt omits pay_resp drain
+     205,215c205
+     <     :: atomic { pay_resp ? msg, b, r ->                              /* [M3] atomic */
+     <         if
+     <         :: msg == charge_ok ->
+     <             d_step { stale_refund_pending++ };
+     <             pay_req ! refund(b, r)
+     <         :: msg == refund_ok ->
+     <             HANDLE_REFUND_OK(r)
+     <         :: else -> skip
+     <         fi;
+     <         msg = 0; b = 0; r = 0                                       /* [M3] clear dead locals */
+     <        }
+     ---
+     >     :: false   /* MUTANT M: end_mkt pay_resp drain removed */
+  M terminal unread pay_resp         K=1 L4  expected violated got violated (768 states)  OK
 
 === Part 2: witness claims on the unchanged 02_final.pml (each must be violated) ===
   W1 refund after non-delivery       K=2 W1  expected violated got violated (162 states)  OK
@@ -98,4 +161,4 @@
   W6 two charges held                K=2 W6  expected violated got violated (22 states)  OK
   W7 sale after 3 reservations       K=2 W7  expected violated got violated (887 states)  OK
 
-=== 19 OK, 0 UNEXPECTED ===
+=== 25 OK, 0 UNEXPECTED ===

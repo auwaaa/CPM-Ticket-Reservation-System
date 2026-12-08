@@ -300,3 +300,46 @@ for p in S1 S4 S5 S7; do
   mv 01_naive.pml.trail trails/01_naive_${p}.trail
 done
 ```
+
+## 10. Update of 8 December (M3): follow-up on v3
+
+Written by Nhan (M3) after reviewing the v3 changes. I changed no model or property; I re-ran
+everything on v3 and brought the M3 outputs and the M3 doc up to date.
+
+**Review of the v3 holes.** I applied mutants I–M to the v2 model (`605b3bc`) and ran all 13
+checks at K = 1:
+
+| Mutant | Hole | On v2 | Verdict |
+| :--- | :--- | :--- | :--- |
+| I: `confirm_timeout` refunds instead of paying out | 1 | passes all 13 | real hole, fixed by the new L5 |
+| J: confirm without `b == current_buyer` | 2 | passes all 13 | real hole, fixed by the new S5 / S6 |
+| K: cancel without the `(b, r)` check | 2 | passes all 13 | real hole, fixed by the new S2 |
+| L: refund credits the wrong buyer | 3 | passes all 13 | real hole, fixed by the new S7 (partly, see M3 doc §7.3) |
+| M: no `pay_resp` drain at the end | 4 | **L3 and L4 already violated** | not a hole; the new L4 only overlaps with L3 |
+
+**Re-runs on v3 (all pass, all saved in `results/m3/`):**
+
+| Run | Result |
+| :--- | :--- |
+| `02_final.pml`, K = 2, 13 checks | 13 / 13; same state counts as before except L4 (23,757,643) and L5 (16,058,577) |
+| `scripts/m3_evidence.sh` | 25 / 25 as expected |
+| `04_no_atomic.pml`, K = 1, 13 checks | 13 / 13 (deadlock 10,003,443 states) |
+| split build, K = 2, 13 checks | 13 / 13 (deadlock 16,993,773 states; largest L4: 32,413,817, 2.6 GB) |
+| naive model, K = 1, 13 checks | same verdicts as v2 |
+
+**Changed files:**
+* `trails/01_naive_S*.trail`: regenerated (the old ones no longer replay on the v3 naive
+  model). S1, S4, S7 have the same length as before. S5 is now 39 steps instead of 43,
+  because the new confirm observer reports the spoofed confirm before the payout happens.
+* `results/m3/`: all outputs replaced by v3 runs, plus `02_final_K2.csv`, and a new README.
+* `docs/m3_ltl_and_counterexamples.md`:
+  - §2.1 says plainly why observers can never fire in the final model.
+  - §2.3 explains how mutants I–L improved the properties, and corrects the Hole 4 story.
+  - §1.3, §3.4, §6 and §8 have v3 numbers.
+  - The "left to a teammate" sentence is removed.
+  - §7.3 has a new limitation on S7.
+  - §9 has updated notes for teammates.
+
+**Still open (not M3):** `results/metrics_final.csv` L4 and L5 rows, and the DFS trails in
+`results/*.trail` (M4); `03_two_listings.pml` not re-run since v3 (M2); `docs/DIFF.md` still
+calls Hole 4 a hole (leader).

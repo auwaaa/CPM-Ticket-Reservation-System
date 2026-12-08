@@ -1,15 +1,15 @@
 pan: ltl formula S3
-Depth=     252 States=    1e+06 Transitions= 3.12e+06 Memory=   169.843	t=     1.49 R=   7e+05
-Depth=     252 States=    2e+06 Transitions= 6.39e+06 Memory=   210.272	t=     3.06 R=   7e+05
-Depth=     270 States=    3e+06 Transitions= 9.12e+06 Memory=   249.237	t=     4.52 R=   7e+05
-Depth=     270 States=    4e+06 Transitions= 1.22e+07 Memory=   287.421	t=     6.03 R=   7e+05
-Depth=     270 States=    5e+06 Transitions= 1.56e+07 Memory=   325.605	t=     7.73 R=   6e+05
-Depth=     270 States=    6e+06 Transitions= 1.84e+07 Memory=   366.913	t=     9.29 R=   6e+05
-Depth=     270 States=    7e+06 Transitions= 2.17e+07 Memory=   407.733	t=     11.2 R=   6e+05
-Depth=     270 States=    8e+06 Transitions= 2.46e+07 Memory=   446.991	t=     12.9 R=   6e+05
-Depth=     270 States=    9e+06 Transitions= 2.74e+07 Memory=   486.151	t=     14.5 R=   6e+05
-Depth=     270 States=    1e+07 Transitions= 3.09e+07 Memory=   524.335	t=     16.5 R=   6e+05
-Depth=     270 States=  1.1e+07 Transitions= 3.38e+07 Memory=   562.519	t=     18.3 R=   6e+05
+Depth=     256 States=    1e+06 Transitions= 3.12e+06 Memory=   169.843	t=     1.38 R=   7e+05
+Depth=     256 States=    2e+06 Transitions= 6.51e+06 Memory=   210.175	t=     2.82 R=   7e+05
+Depth=     274 States=    3e+06 Transitions= 9.22e+06 Memory=   249.237	t=     3.98 R=   8e+05
+Depth=     274 States=    4e+06 Transitions= 1.23e+07 Memory=   287.421	t=      5.3 R=   8e+05
+Depth=     274 States=    5e+06 Transitions= 1.58e+07 Memory=   325.605	t=     6.89 R=   7e+05
+Depth=     274 States=    6e+06 Transitions= 1.85e+07 Memory=   365.741	t=     8.13 R=   7e+05
+Depth=     274 States=    7e+06 Transitions= 2.18e+07 Memory=   406.952	t=     9.63 R=   7e+05
+Depth=     274 States=    8e+06 Transitions=  2.5e+07 Memory=   446.991	t=     11.2 R=   7e+05
+Depth=     274 States=    9e+06 Transitions= 2.77e+07 Memory=   486.151	t=     12.6 R=   7e+05
+Depth=     274 States=    1e+07 Transitions=  3.1e+07 Memory=   524.335	t=     14.2 R=   7e+05
+Depth=     274 States=  1.1e+07 Transitions= 3.43e+07 Memory=   562.519	t=     15.9 R=   7e+05
 
 (Spin Version 6.5.1 -- 31 July 2020)
 	+ Partial Order Reduction
@@ -21,27 +21,27 @@ Full statespace search for:
 	cycle checks       	- (disabled by -DSAFETY)
 	invalid end states	- (disabled by never claim)
 
-State-vector 168 byte, depth reached 270, errors: 0
- 11000713 states, stored
- 22796029 states, matched
- 33796742 transitions (= stored+matched)
+State-vector 168 byte, depth reached 274, errors: 0
+ 11448977 states, stored
+ 24023223 states, matched
+ 35472200 transitions (= stored+matched)
        11 atomic steps
-hash conflicts:   3563356 (resolved)
+hash conflicts:   3885618 (resolved)
 
 Stats on memory usage (in Megabytes):
- 1972.326	equivalent memory usage for states (stored*(State-vector + overhead))
-  434.060	actual memory usage for states (compression: 22.01%)
+ 2052.696	equivalent memory usage for states (stored*(State-vector + overhead))
+  451.150	actual memory usage for states (compression: 21.98%)
          	state-vector as stored = 21 byte + 20 byte overhead
   128.000	memory used for hash table (-w24)
     0.534	memory used for DFS stack (-m10000)
-  562.519	total actual memory usage
+  579.608	total actual memory usage
 
 
 nr of templates: [ 0:globals 1:chans 2:procs ]
-collapse counts: [ 0:174484 2:315 3:13 4:142 5:53 6:2 9:2 ]
+collapse counts: [ 0:174484 2:317 3:13 4:142 5:57 6:2 9:2 ]
 unreached in proctype Marketplace
-	models/04_no_atomic.pml:138, state 190, "-end-"
-	(1 of 190 states)
+	models/04_no_atomic.pml:138, state 196, "-end-"
+	(1 of 196 states)
 unreached in proctype Seller
 	models/04_no_atomic.pml:162, state 15, "-end-"
 	(1 of 15 states)
@@ -49,16 +49,18 @@ unreached in proctype Buyer
 	models/04_no_atomic.pml:202, state 34, "-end-"
 	(1 of 34 states)
 unreached in proctype PaymentService
-	models/04_no_atomic.pml:225, state 24, "violation_dup_settlement = 1"
-	models/04_no_atomic.pml:232, state 36, "violation_dup_settlement = 1"
-	models/04_no_atomic.pml:234, state 40, "assert(0)"
-	models/04_no_atomic.pml:237, state 46, "-end-"
-	(4 of 46 states)
+	models/04_no_atomic.pml:216, state 4, "violation_dup_settlement = 1"
+	models/04_no_atomic.pml:217, state 5, "pay_resp!5,b,r"
+	models/04_no_atomic.pml:231, state 30, "violation_dup_settlement = 1"
+	models/04_no_atomic.pml:238, state 42, "violation_dup_settlement = 1"
+	models/04_no_atomic.pml:240, state 46, "assert(0)"
+	models/04_no_atomic.pml:243, state 52, "-end-"
+	(6 of 52 states)
 unreached in init
 	(0 of 13 states)
 unreached in claim S3
 	_spin_nvr.tmp:32, state 20, "-end-"
 	(1 of 20 states)
 
-pan: elapsed time 18.3 seconds
-pan: rate 601427.64 states/second
+pan: elapsed time 16.5 seconds
+pan: rate 692492.41 states/second

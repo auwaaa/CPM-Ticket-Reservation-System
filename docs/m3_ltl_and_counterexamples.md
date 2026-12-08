@@ -68,10 +68,10 @@ requirements and checked by properties:
 | Concurrency challenge | Requirements | Checked by | Shown by (naive bug or mutant, §2.3) |
 | :--- | :--- | :--- | :--- |
 | Several buyers reserve at the same time | FR-2, FR-3, FR-4 | S2, S1; deadlock check (every loser gets a reply) | mutant D |
-| Late payment and the ABA problem: an old `charge_ok` arrives after a timeout, cancel or new reservation | FR-4, FR-7, FR-9 | S4, S1, L4 | BUG-2, BUG-1, BUG-5; mutant B |
-| Cancel, withdraw and timeouts race with payment and reserve | FR-5, FR-8, FR-9, FR-13 | S3, S6, S7, L1 | BUG-4; mutants E, H |
-| `deliver` races with the delivery deadline in `PAID` | FR-10, FR-11 | S5, S6, L2, L5 | BUG-3; mutant F |
-| Money in transit between processes | FR-13, A7 | S7 (in every state), L3 | BUG-4, BUG-5; mutant C |
+| Late payment and the ABA problem: an old `charge_ok` arrives after a timeout, cancel or new reservation | FR-4, FR-7, FR-9 | S4, S1, L4 | BUG-2, BUG-1, BUG-5; mutants B, M |
+| Cancel, withdraw and timeouts race with payment and reserve | FR-5, FR-8, FR-9, FR-13 | S2, S3, S6, S7, L1 | BUG-4; mutants E, H, K |
+| `deliver` races with the delivery deadline in `PAID` | FR-10, FR-11 | S5, S6, L2, L5 | BUG-3; mutants F, I, J |
+| Money in transit between processes | FR-13, A7 | S7 (in every state), L3 | BUG-4, BUG-5; mutants C, L |
 
 FR-1 (initial state) and FR-12 (at most `K` attempts) hold by construction of the model.
 FR-3 is checked by the deadlock check (§2.2).
@@ -87,6 +87,15 @@ change behaviour. The observer hooks `OBS_RESERVE_GRANT`, `OBS_CANCEL`, `OBS_WIT
 `OBS_CHARGE_FAIL`, and `OBS_CONFIRM` (`defs.pml`) and the PaymentService's duplicate-charge
 and settlement guards set the `violation_*` flags. Ghosts are not declared `hidden`, because
 hidden variables are left out of the state and a claim reading them would be unsound.
+
+Each observer runs inside the branch that accepts the event, and that branch's guard already
+tests the same condition. In the final model an observer therefore never fires. It is not a
+second copy of the protocol but a record of the requirement (FR-4, FR-5, FR-7, FR-8, FR-11):
+as soon as a guard is weakened, the flag is set (mutants B, D, E, J, K in §2.3). Observers are
+needed because some wrong acceptances leave no trace in the state. Because timeouts are
+untimed (A6), a wrongly accepted `cancel` or `charge_fail` produces exactly the state that
+`res_timeout` produces, and a spoofed `confirm` produces exactly the state that
+`confirm_timeout` produces. A purely state-based formula cannot tell them apart.
 
 ### 2.2 Safety and liveness formulas (`models/properties.pml`)
 
@@ -121,7 +130,7 @@ copy of `02_final.pml` with one injected fault (a mutant). All mutants and witne
 below are rebuilt and checked by one script, which takes about a minute:
 
 ```bash
-bash scripts/m3_evidence.sh      # 25 checks (14 mutants, 7 witnesses); pre-hardening baseline in results/m3/evidence.txt
+bash scripts/m3_evidence.sh      # 25 checks (14 mutants, 7 witnesses); output in results/m3/evidence.txt
 ```
 
 The script makes each mutant from the current `02_final.pml` by an exact text replacement and
@@ -144,6 +153,14 @@ Mutant C is instructive: money stuck in escrow is still counted, so S7 **holds**
 search, K = 1). Only L3 and L4 notice that the buyer never gets the money back. Safety and
 liveness are complementary. Mutant A shows the same for S4 and S6: the hardened payment
 service rejects the wrong payout, so no money moves and S6 reports it.
+
+**How the mutants improved the properties.** A review of an earlier version of the properties
+found that mutants I, J, K and L each passed **all 13 checks** (checked at K = 1). Examples:
+the seller was "settled" but never paid (I), and a refund reached the wrong buyer while the
+total stayed correct (L). S2, S5, S7 and L5 were strengthened so that each of these mutants is
+now caught. Mutant M was already caught by L3 and by the earlier, simpler L4. The extended L4
+also names the money of a finished listing explicitly, so it partly overlaps with L3 on
+purpose.
 
 **Witness claims.** For each important scenario X, the claim "X never happens" is checked on
 the unchanged final model (K = 2). SPIN violates each one, which proves that X is reachable:
@@ -216,8 +233,8 @@ experiment.
 | Build | Atomic blocks kept | N = 2, K = 1 | N = 2, K = 2 |
 | :--- | :--- | :--- | :--- |
 | `02_final.pml` (the verified model) | all of §3.2 | 164,029 states; 13 / 13 pass | 12,427,383 states; 13 / 13 pass |
-| `02_final.pml -DSPLIT_PARTICIPANTS` | handlers only; every participant block has at most one visible action ([`participants_split.pml`](../models/participants_split.pml)) | 226,815 states; deadlock-free | 16,993,773 states; **13 / 13 pass** (L3: 31.0 M states, 2.5 GB) |
-| [`04_no_atomic.pml`](../models/04_no_atomic.pml) | **none** (only the `d_step`s of single logical changes) | 9,648,423 states; **13 / 13 pass** (L3: 16.5 M states, 1.6 GB) | too large to search exhaustively |
+| `02_final.pml -DSPLIT_PARTICIPANTS` | handlers only; every participant block has at most one visible action ([`participants_split.pml`](../models/participants_split.pml)) | 226,815 states; deadlock-free | 16,993,773 states; **13 / 13 pass** (L4: 32.4 M states, 2.6 GB) |
+| [`04_no_atomic.pml`](../models/04_no_atomic.pml) | **none** (only the `d_step`s of single logical changes) | 10,003,443 states; **13 / 13 pass** (L4: 17.2 M states, 1.6 GB) | too large to search exhaustively |
 
 The raw SPIN outputs of both cross-checks are in [`results/m3/`](../results/m3/).
 
@@ -225,14 +242,14 @@ Two conclusions:
 
 * **No atomic block hides an error we can find.** Removing every atomic block (K = 1), or the
   participants' unjustified ones (K = 2), changes no result.
-* **Atomic blocks are what make K = 2 tractable.** Without them, K = 1 already needs 59 times
+* **Atomic blocks are what make K = 2 tractable.** Without them, K = 1 already needs 61 times
   more states.
 
 **Why K = 1 alone is not enough.** At K = 1 each buyer reserves at most once, so the ABA
 scenario behind S4 (a buyer's old payment arrives for that buyer's *new* reservation) cannot
-happen. We confirmed this: a copy of `04_no_atomic.pml` with BUG-2 injected still passes S4 at
-K = 1, with exactly the same state count. At K = 2, the same bug is found after 245 states, and
-after 49 states in the split build. This is why the split build is checked at K = 2.
+happen. We confirmed this with mutant B (`charge_ok` matched on the buyer only): it passes S4
+at K = 1 in a full search (164,029 states), and is caught at K = 2 after 43 states. This is why
+the split build is checked at K = 2.
 
 ## 4. The Payment Service (`PaymentService` in `02_final.pml`)
 
@@ -325,9 +342,9 @@ as safety.
 **Base configuration.** One listing, one seller, N = 2 buyers with K = 2 attempts each. Each
 buyer starts with K = 2 units, so the total money is B0 = 4. Channel capacities are 4 for
 `mkt_req` and 2 for all others. SPIN 6.5.1, every build with `-DCOLLAPSE` (lossless
-compression, so the search stays exhaustive). Memory and time are in
-[`results/metrics_final.csv`](../results/metrics_final.csv). They depend on the machine; the
-state counts do not.
+compression, so the search stays exhaustive). The table below is the run in
+[`results/m3/02_final_K2.csv`](../results/m3/02_final_K2.csv), which also lists transitions,
+memory and time. Memory and time depend on the machine; the state counts do not.
 
 Final model `02_final.pml`:
 
@@ -339,14 +356,14 @@ Final model `02_final.pml`:
 | L1 | `-DNFAIR=3`, `./pan -a -f -N L1` | 0 errors | 15,885,039 |
 | L2 | same, `-N L2` | 0 errors | 14,673,769 |
 | L3 | same, `-N L3` | 0 errors | 22,656,135 |
-| L4 | same, `-N L4` | 0 errors | 23,212,177 |
-| L5 | same, `-N L5` | 0 errors | 14,081,221 |
+| L4 | same, `-N L4` | 0 errors | 23,757,643 |
+| L5 | same, `-N L5` | 0 errors | 16,058,577 |
 
 Naive model `01_naive.pml`, same builds:
 
 | Check | Result | Cause |
 | :--- | :--- | :--- |
-| Deadlock, S2, S3, L1, L5 | hold | no bug touches them |
+| Deadlock, S2, S3, L1, L5 | hold (full search at K = 1) | no bug touches them |
 | S1 | violated | BUG-1 + BUG-2 |
 | S4 | violated | BUG-2 |
 | S5 | violated | BUG-3 |
@@ -365,8 +382,8 @@ spin -t -k trails/01_naive_S4.trail -c models/01_naive.pml    # replay a counter
 ```
 
 The split build (§3.4) needs `-DSPLIT_PARTICIPANTS` at the `spin -a` step, followed by the same
-`gcc` and `pan` commands. The raw outputs of the pre-hardening (`605b3bc`) cross-checks and evidence script are in
-[`results/m3/`](../results/m3/). Following the Dec 8 gap-hardening update (`S1`–`S3`, `S5`, `S7`, `L4`, `L5`, `OBS_*`, and `PaymentService` guards), `02_final.pml` K=1 (all 13 checks: `164,029` safety states), `02_final.pml` K=2 (`deadlock`, `S1`, `S2`, `S5`, `S7` at `12,427,383` states; `L5` at `16,058,577` states), and `04_no_atomic.pml` K=1 (`deadlock`, `S1`, `S2`, `S5`, `S7` at `10,003,443` states; `L4` at `17,170,685` states) all passed with `0 errors`; full K=2 liveness logs, `m3_evidence.sh` (25 checks), `03_two_listings.pml`, and naive trail regeneration are left to a teammate to re-run.
+`gcc` and `pan` commands. The raw outputs of all these runs (final model, cross-checks and
+evidence script) are in [`results/m3/`](../results/m3/), with a README.
 
 ## 7. Discussion
 
@@ -407,6 +424,10 @@ rebuilt and checked by `scripts/m3_evidence.sh`.
 * **S2 is partly true by construction**: one `current_buyer` variable cannot hold two buyers.
   Its observer still catches a grant from a non-free listing (mutant D) or an unauthorized cancel (mutant K).
 * **Seller withdraw reachability in `S3`:** `Seller()` only sends `withdraw` when `ticket_state == AVAILABLE` and blocks on `seller_ch ? reply` before it can ever send `deliver`, so `withdraw` arriving in `DELIVERED` or `SETTLED` is unreachable in the participant model (`RESERVED`, `PAID`, `REFUNDED` are exercised).
+* **S7 checks ownership only partly.** `balance[b] <= INIT_BAL` catches money that reaches the
+  wrong buyer only if that buyer already holds all of their money. The payment service's
+  `charge_payer` check (S6) is the main protection; an exact per-buyer balance would need
+  one more ghost counter.
 * **Aggregate escrow/refund counters in `L3` and `L4`:** `escrow == 0` and `stale_refund_pending == 0` guarantee per-charge resolution only because `K` finitely bounds total reservations.
 * **Out of scope:** lost or duplicated messages, crashes, several listings per buyer (only
   explored in the two-listing scalability model).
@@ -435,8 +456,10 @@ The shortest trails (breadth-first search, `gcc -DSAFETY -DBFS`) are in [`trails
   because only the buyer id matches (BUG-2).
 * **S1, 53 steps.** Continues S4: the real `charge_ok(1, 2)` is accepted a second time in
   `PAID` (BUG-1). `sale_count = 2`.
-* **S5, 43 steps.** Buyer 1 pays; buyer 0 sends a spoofed `confirm(0, 1)`; it is accepted in
-  `PAID` (BUG-3) and the seller is paid without delivery.
+* **S5, 39 steps.** Buyer 1 reserves and pays; buyer 0 sends a spoofed `confirm(0, 1)`; it is
+  accepted in `PAID` (BUG-3) and the listing jumps to `SETTLED` with a `payout` on its way,
+  although nothing was delivered. The confirm observer reports it at once, before the seller
+  is paid.
 
 Step counts are the depth that `pan` reports. Replaying with `spin -t` prints one more
 ("trail ends after 38 steps" for S7). Re-running the breadth-first search reproduces the
@@ -454,13 +477,20 @@ violations). A trail replays only against the exact model text that produced it.
   M4 re-runs the metrics and scalability, and I regenerate the naive trails), or (b) keep
   `participants.pml` and cite §3.4 as the evidence. Either way, your section should explain the
   participant blocks with §3.3/§3.4 rather than with "atomicity is suspended at the receive".
-* **M1 (Khang):** your §3.2 justifies the handler `atomic` with Assumption 3. A3 only says the
-  Marketplace does not interleave with itself, which a single process already guarantees.
-  The justification is the reduction argument (§3.3). Small fix: FR-1 "ticker" → "ticket"
-  on the slides and in the report.
-* **M4 (Kiet):** the M4 report names `run_checks_simple.sh`, but the committed script is
+  Also, `03_two_listings.pml` was changed in v3 and has not been re-run since.
+* **M1 (Khang):** done in v3: §3.2 now uses the reduction argument. Two small points: the M1
+  doc calls the no-atomic check "full", but it was run at K = 1 only; and in `docs/DIFF.md`,
+  "Hole 4" was not a hole (the v2 L3 and L4 both caught mutant M), so the new L4 only adds
+  overlap with L3. Small fix: FR-1 "ticker" → "ticket" on the slides and in the report.
+* **M4 (Kiet):** after v3, the L4 and L5 rows of `metrics_final.csv` are out of date (new
+  values: L4 23,757,643 states, L5 16,058,577 states; all other state counts are unchanged, see
+  `results/m3/02_final_K2.csv`). The depth-first naive trails in `results/*.trail` no longer
+  replay against `01_naive.pml` and must be regenerated, or the report cites only
+  `trails/` (regenerated for v3). Deadlock state counts are unchanged, so the scalability
+  numbers should still hold.
+  The M4 report names `run_checks_simple.sh`, but the committed script is
   `run_checks_final.sh` (default CSV `metrics_simple.csv`). `metrics_final.csv` has five
-  empty rows. The report should cite one trail set (`trails/`, shortest, or `results/`).
+  empty rows.
   SPIN pitfalls still valid: any `ltl` block disables the deadlock check (use `-DNOCLAIM`;
   run-time `-noclaim` is ignored); `-a -f` needs `-DNFAIR=3`; replay needs
   `spin -t -k <trail>`.
