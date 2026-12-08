@@ -130,6 +130,47 @@ if [ "$WHAT" = all ] || [ "$WHAT" = mutants ]; then
             :: pay_resp ! charge_fail(b, r)'
     show "H: charge may be lost and no res_timeout" mutH.pml
     check mutH.pml 1 liveness L1 violated "H reservation never ends"
+
+    # I: confirm_timeout sends refund instead of payout (Hole 1)
+    mutate 02_final.pml mutI.pml 1 \
+        'pay_req ! payout(current_buyer, current_res_id)' \
+        'pay_req ! refund(current_buyer, current_res_id)   /* MUTANT I */'
+    show "I: confirm_timeout refunds instead of payout" mutI.pml
+    check mutI.pml 1 liveness L5 violated "I settled without payout"
+
+    # J: confirm drops b == current_buyer check (Hole 2)
+    mutate 02_final.pml mutJ.pml 1 \
+        ':: (ticket_state == DELIVERED && b == current_buyer && r == current_res_id && r != NO_RES && b < N) -> d_step { OBS_CONFIRM' \
+        ':: (ticket_state == DELIVERED && r == current_res_id && r != NO_RES && b < N) ->   /* MUTANT J */
+                d_step {
+                    OBS_CONFIRM'
+    show "J: confirm drops b == current_buyer" mutJ.pml
+    check mutJ.pml 1 safety S5 violated "J spoofed confirm (S5)"
+    check mutJ.pml 1 safety S6 violated "J wrong-payer payout (S6)"
+
+    # K: cancel drops (b, r) ownership check (Hole 2)
+    mutate 02_final.pml mutK.pml 1 \
+        ':: (ticket_state == RESERVED && b == current_buyer && r == current_res_id && r != NO_RES && b < N) -> d_step { OBS_CANCEL' \
+        ':: (ticket_state == RESERVED && b < N) ->   /* MUTANT K */
+                d_step {
+                    OBS_CANCEL'
+    show "K: cancel drops (b, r) check" mutK.pml
+    check mutK.pml 1 safety S2 violated "K spoofed cancel"
+
+    # L: refund drops charge_payer[r] == b and credits wrong buyer (Hole 3)
+    mutate 02_final.pml mutL.pml 1 \
+        ':: (b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_HELD && charge_payer[r] == b) -> d_step { escrow--; balance[b]++; charge_status[r] = CHG_REFUNDED; assert(LEDGER_OK) };' \
+        ':: (b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_HELD) ->   /* MUTANT L */
+                d_step { escrow--; balance[1 - b]++; charge_status[r] = CHG_REFUNDED; assert(LEDGER_OK) };'
+    show "L: refund credits wrong buyer" mutL.pml
+    check mutL.pml 1 safety S7 violated "L wrong-buyer refund"
+
+    # M: end_mkt omits pay_resp drain handler (Hole 4)
+    mutate 02_final.pml mutM.pml 1 \
+        ':: atomic { pay_resp ? msg, b, r -> /* [M3] atomic */ if :: msg == charge_ok -> d_step { stale_refund_pending++ }; pay_req ! refund(b, r) :: msg == refund_ok -> HANDLE_REFUND_OK(r) :: else -> skip fi; msg = 0; b = 0; r = 0 /* [M3] clear dead locals */ }' \
+        ':: false   /* MUTANT M: end_mkt pay_resp drain removed */'
+    show "M: end_mkt omits pay_resp drain" mutM.pml
+    check mutM.pml 1 liveness L4 violated "M terminal unread pay_resp"
 fi
 
 if [ "$WHAT" = all ] || [ "$WHAT" = witnesses ]; then

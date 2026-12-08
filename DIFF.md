@@ -262,3 +262,41 @@ step more than the trail length (for S7, `pan` says depth 37 and `spin -t` says 
 the breadth-first search reproduces `trails/01_naive_S7.trail` byte for byte.
 
 **For M4 (Kiet):** `results/m3/` is a new folder. Nothing else under `results/` changed.
+
+## 9. Update of 8 December: Property & Ledger Gap Hardening
+
+An audit of `models/properties.pml` (`local_report/LTL_Properties_Gaps_and_Holes_Report.md`) identified four gaps where a faulty handler or ledger transfer could still pass all 13 checks, plus three ghost-instrumentation subtleties. All were closed across `defs.pml`, `properties.pml`, `02_final.pml`, `01_naive.pml`, `04_no_atomic.pml`, `03_two_listings.pml`, and `scripts/m3_evidence.sh`:
+
+| Hole / Subtlety | Fix applied |
+| :--- | :--- |
+| **Hole 1 (`L5` vs. `L2`):** `SETTLED` did not require seller payout | `L5` now requires `ticket_state == SETTLED && seller_bal == 1 && charge_status[sale_res_id] == CHG_PAID_OUT` (and `CHG_REFUNDED` on `REFUNDED`). |
+| **Hole 2 (Timeout masking of spoofing):** unauthorized `cancel`, `confirm`, or stale `charge_fail` mimicked `res_timeout`/`confirm_timeout`; `payout` did not check `charge_payer[r] == b` | Added `OBS_CANCEL`, `OBS_CONFIRM`, `OBS_CHARGE_FAIL` + `violation_bad_cancel` (`S2`) and `violation_bad_confirm` (`S5`); added `b < N && ... && charge_payer[r] == b` to `PaymentService()` `payout`. |
+| **Hole 3 (`S7` sum vs. ownership):** `LEDGER_OK` allowed one buyer's refund to enrich another buyer | Added `ALL_BAL_LE_INIT` (`balance[i] <= INIT_BAL`) to `LEDGER_OK`. |
+| **Hole 4 (`L4` unread `pay_resp`):** omitting `end_mkt:`'s `pay_resp` drain left `stale_refund_pending == 0` | `L4` now requires `(stale_refund_pending > 0 \|\| (is_terminal && escrow > 0)) -> <> (stale_refund_pending == 0 && escrow == 0)`. |
+| **Subtleties (`S1`, `S3`, `S6`, `OBS_RESERVE_GRANT`):** ghost cross-checks & duplicate `charge` | `S1` cross-checks post-payment states against `ever_paid && sale_count == 1`; `S3` checks `current_res_id == NO_RES && seller_bal == 0`; `OBS_RESERVE_GRANT` checks `current_res_id != NO_RES`; `PaymentService()` flags duplicate `charge(b, r)` via `violation_dup_settlement` (`S6`). |
+| **Mutation tests:** proof that Holes 1–4 fail when broken | Added Mutants I–M to `scripts/m3_evidence.sh` (now 25 checks total). |
+
+### Verification Status & Teammate Handoff
+
+Already verified in SPIN 6.5.1 (`-DCOLLAPSE`, `N = 2`) after the edits:
+* `models/02_final.pml` at **K = 1**: **13 / 13 pass** (`0 errors`; safety `164,029` states, `S3` `195,452`, `L1` `194,933`, `L2` `203,795`, `L3` `279,127`, `L4` `280,353`, `L5` `229,795`).
+* `models/02_final.pml` at **K = 2** (spot checks): `deadlock`, `S1`, `S2`, `S5`, `S7` pass at `12,427,383` states (`0 errors`), and `L5` passes at `16,058,577` states (`0 errors`).
+* `models/04_no_atomic.pml` at **K = 1** (partial): `deadlock`, `S1`, `S2`, `S5`, `S7` pass at `10,003,443` states (`0 errors`), and `L4` passes at `17,170,685` states (`0 errors`).
+
+**Remaining runs handed off to teammate** (since `results/metrics_final.csv`, `results/m3/`, and `trails/01_naive_*.trail` predate this Dec 8 update):
+
+```bash
+# 1. Full K=2 verification + metrics on 02_final.pml (and K=1 on 04_no_atomic.pml / 03_two_listings.pml)
+bash scripts/run_checks_final.sh models/02_final.pml
+K=1 bash scripts/run_checks_final.sh models/04_no_atomic.pml
+K=1 bash scripts/run_checks_final.sh models/03_two_listings.pml deadlock
+
+# 2. Mutants A-M and witnesses W1-W7 (expect 25 OK, 0 UNEXPECTED)
+bash scripts/m3_evidence.sh
+
+# 3. Regenerate BFS shortest trails on updated 01_naive.pml
+for p in S1 S4 S5 S7; do
+  spin -a models/01_naive.pml && gcc -O2 -DSAFETY -DBFS -o pan pan.c && ./pan -N $p
+  mv 01_naive.pml.trail trails/01_naive_${p}.trail
+done
+```

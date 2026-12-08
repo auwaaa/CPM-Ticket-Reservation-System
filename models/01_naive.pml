@@ -90,6 +90,7 @@ end_active:
             if
             :: (ticket_state == RESERVED && b == current_buyer && r == current_res_id && r != NO_RES && b < N) ->
                 d_step {
+                    OBS_CANCEL(b, r);
                     current_buyer = NO_BUYER;
                     current_res_id = NO_RES;
                     ticket_state = AVAILABLE
@@ -116,6 +117,7 @@ end_active:
             if
             :: (ticket_state == PAID || ticket_state == DELIVERED) && b < N ->   /* [BUG-3] no DELIVERED-only, no (b, r) check */
                 d_step {
+                    OBS_CONFIRM(b, r);
                     deliveryConfirmed = true;
                     ticket_state = SETTLED
                 };
@@ -156,6 +158,7 @@ end_active:
             if
             :: (ticket_state == RESERVED && b == current_buyer && r == current_res_id && r != NO_RES) ->
                 d_step {
+                    OBS_CHARGE_FAIL(b, r);
                     current_buyer = NO_BUYER;
                     current_res_id = NO_RES;
                     ticket_state = AVAILABLE

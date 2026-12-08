@@ -58,7 +58,7 @@ end_active:
         :: msg == cancel ->
             if
             :: (ticket_state == RESERVED && b == current_buyer && r == current_res_id && r != NO_RES && b < N) ->
-                d_step { current_buyer = NO_BUYER; current_res_id = NO_RES; ticket_state = AVAILABLE };
+                d_step { OBS_CANCEL(b, r); current_buyer = NO_BUYER; current_res_id = NO_RES; ticket_state = AVAILABLE };
                 buyer_ch[b] ! cancel_ok(r)
             :: else -> REPLY_BUYER(b, cancel_fail, r)
             fi
@@ -72,7 +72,7 @@ end_active:
         :: msg == confirm ->
             if
             :: (ticket_state == DELIVERED && b == current_buyer && r == current_res_id && r != NO_RES && b < N) ->
-                d_step { deliveryConfirmed = true; ticket_state = SETTLED };
+                d_step { OBS_CONFIRM(b, r); deliveryConfirmed = true; ticket_state = SETTLED };
                 pay_req ! payout(b, r);
                 buyer_ch[b] ! confirm_ok(r)
             :: else -> REPLY_BUYER(b, confirm_fail, r)
@@ -97,7 +97,7 @@ end_active:
         :: msg == charge_fail ->
             if
             :: (ticket_state == RESERVED && b == current_buyer && r == current_res_id && r != NO_RES) ->
-                d_step { current_buyer = NO_BUYER; current_res_id = NO_RES; ticket_state = AVAILABLE }
+                d_step { OBS_CHARGE_FAIL(b, r); current_buyer = NO_BUYER; current_res_id = NO_RES; ticket_state = AVAILABLE }
             :: else -> skip
             fi
         :: msg == refund_ok -> HANDLE_REFUND_OK(r)
@@ -212,14 +212,20 @@ end_payment:
         if
         :: cmd == charge ->
             if
-            :: (b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_NONE && balance[b] >= 1) ->
-                d_step { balance[b]--; escrow++; charge_status[r] = CHG_HELD; charge_payer[r] = b; assert(LEDGER_OK) };
-                pay_resp ! charge_ok(b, r)
-            :: pay_resp ! charge_fail(b, r)
+            :: (r > NO_RES && r < MAX_RES_ID && charge_status[r] != CHG_NONE) ->
+                violation_dup_settlement = true;
+                pay_resp ! charge_fail(b, r)
+            :: else ->
+                if
+                :: (b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_NONE && balance[b] >= 1) ->
+                    d_step { balance[b]--; escrow++; charge_status[r] = CHG_HELD; charge_payer[r] = b; assert(LEDGER_OK) };
+                    pay_resp ! charge_ok(b, r)
+                :: pay_resp ! charge_fail(b, r)
+                fi
             fi
         :: cmd == payout ->
             if
-            :: (r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_HELD) ->
+            :: (b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_HELD && charge_payer[r] == b) ->
                 d_step { escrow--; seller_bal++; charge_status[r] = CHG_PAID_OUT; payout_res = r; assert(LEDGER_OK) };
                 pay_resp ! payout_ok(b, r)
             :: else -> violation_dup_settlement = true

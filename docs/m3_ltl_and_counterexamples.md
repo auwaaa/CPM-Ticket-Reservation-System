@@ -83,10 +83,10 @@ FR-3 is checked by the deadlock check (§2.2).
 Some properties talk about events ("a late payment is never *accepted*"), but LTL only sees
 states. The standard solution is a **ghost (history) variable**: it is updated in the same
 indivisible step as the event it records, and it is never read by the protocol, so it cannot
-change behaviour. The observer hooks `OBS_RESERVE_GRANT`, `OBS_WITHDRAW` and `OBS_CHARGE_ACCEPT`
-(`defs.pml`) and the PaymentService's settlement guard set the `violation_*` flags. Ghosts are
-not declared `hidden`, because hidden variables are left out of the state and a claim reading
-them would be unsound.
+change behaviour. The observer hooks `OBS_RESERVE_GRANT`, `OBS_CANCEL`, `OBS_WITHDRAW`, `OBS_CHARGE_ACCEPT`,
+`OBS_CHARGE_FAIL`, and `OBS_CONFIRM` (`defs.pml`) and the PaymentService's duplicate-charge
+and settlement guards set the `violation_*` flags. Ghosts are not declared `hidden`, because
+hidden variables are left out of the state and a claim reading them would be unsound.
 
 ### 2.2 Safety and liveness formulas (`models/properties.pml`)
 
@@ -96,18 +96,18 @@ stays sound.
 
 | ID | Formula | Plain reading |
 | :--- | :--- | :--- |
-| **S1** | `[] (sale_count <= 1 && (ever_paid -> current_buyer == sale_buyer && current_res_id == sale_res_id && …))` | Sold at most once; after the sale, buyer and reservation never change. |
-| **S2** | `[] (!violation_mutex_reserve && (ticket_state == RESERVED -> current_buyer != NO_BUYER && current_res_id != NO_RES))` | A reservation is only granted from a free listing; a reserved listing always has one holder. |
-| **S3** | `[] (!violation_bad_withdraw && (ticket_state == WITHDRAWN -> (!ever_paid && !ever_delivered && current_buyer == NO_BUYER && [] ticket_state == WITHDRAWN)))` | Withdrawal only from `AVAILABLE`; a withdrawn listing was never sold and stays withdrawn. |
-| **S4** | `[] (!violation_stale_accept && (payout_res != NO_RES -> payout_res == sale_res_id))` | A late payment is never accepted, and the seller is only paid for the sale's own reservation. |
-| **S5** | `[] (seller_bal > 0 -> ever_delivered && deliveryConfirmed && ticket_state == SETTLED)` | The seller is paid only after delivery and confirmation. |
-| **S6** | `[] (!violation_dup_settlement && seller_bal <= 1)` | No charge is paid out or refunded twice, or without being held. |
-| **S7** | `[] LEDGER_OK`, i.e. `Σ balance + escrow + seller_bal == B0`, all non-negative | Money is never created or lost. |
+| **S1** | `[] (sale_count <= 1 && ((PAID \|\| DELIVERED \|\| SETTLED \|\| REFUNDED) -> (ever_paid && sale_count == 1)) && (ever_paid -> current_buyer == sale_buyer && current_res_id == sale_res_id && …))` | Sold at most once; post-payment states always latch the sale ghosts, and buyer/reservation never change. |
+| **S2** | `[] (!violation_mutex_reserve && !violation_bad_cancel && (ticket_state == RESERVED -> current_buyer != NO_BUYER && current_res_id != NO_RES))` | A reservation is only granted from a free listing and only canceled by its active `(b, r)` holder; a reserved listing always has one holder. |
+| **S3** | `[] (!violation_bad_withdraw && (ticket_state == WITHDRAWN -> (!ever_paid && !ever_delivered && current_buyer == NO_BUYER && current_res_id == NO_RES && seller_bal == 0 && [] ticket_state == WITHDRAWN)))` | Withdrawal only from `AVAILABLE`; a withdrawn listing was never sold, has no reservation or seller payout, and stays withdrawn. |
+| **S4** | `[] (!violation_stale_accept && (payout_res != NO_RES -> payout_res == sale_res_id))` | A late/stale `charge_ok` or `charge_fail` is never accepted, and the seller is only paid for the sale's own reservation. |
+| **S5** | `[] (!violation_bad_confirm && (seller_bal > 0 -> ever_delivered && deliveryConfirmed && ticket_state == SETTLED))` | Confirm is accepted only in `DELIVERED` for the active `(b, r)`, and the seller is paid only after delivery and confirmation. |
+| **S6** | `[] (!violation_dup_settlement && seller_bal <= 1)` | No duplicate `charge` and no charge is paid out or refunded twice, or without being held. |
+| **S7** | `[] LEDGER_OK`, i.e. `Σ balance + escrow + seller_bal == B0`, `0 <= balance[b] <= INIT_BAL`, `escrow >= 0`, `seller_bal >= 0` | Money is never created, lost, or misrouted above `INIT_BAL`. |
 | **L1** | `[] (ticket_state == RESERVED -> <> (ticket_state == AVAILABLE \|\| ticket_state == PAID))` | Every reservation ends. |
 | **L2** | `[] (ticket_state == PAID -> <> (ever_delivered \|\| (ticket_state == REFUNDED && charge_status[sale_res_id] == CHG_REFUNDED)))` | A paid ticket is delivered, or the buyer really gets the money back. |
 | **L3** | `[] (escrow > 0 -> <> escrow == 0)` | Escrow always empties. |
-| **L4** | `[] (stale_refund_pending > 0 -> <> stale_refund_pending == 0)` | Every late payment is refunded. |
-| **L5** | `[] (ticket_state == PAID -> <> (ticket_state == SETTLED \|\| ticket_state == REFUNDED))` | A sold ticket always reaches a final state. |
+| **L4** | `[] ((stale_refund_pending > 0 \|\| (is_terminal && escrow > 0)) -> <> (stale_refund_pending == 0 && escrow == 0))` | Every late payment (including any still queued in `pay_resp` after termination) is refunded and escrow empties. |
+| **L5** | `[] (ticket_state == PAID -> <> ((ticket_state == SETTLED && seller_bal == 1 && charge_status[sale_res_id] == CHG_PAID_OUT) \|\| (ticket_state == REFUNDED && charge_status[sale_res_id] == CHG_REFUNDED)))` | A sold ticket reaches `SETTLED` with the seller actually paid out, or `REFUNDED` with the buyer refunded. |
 
 FR-3 (every command is answered) has no LTL formula. It is checked by the **deadlock check**: a
 participant waiting for a reply is not at an end label, so a missing reply would be reported
@@ -121,7 +121,7 @@ copy of `02_final.pml` with one injected fault (a mutant). All mutants and witne
 below are rebuilt and checked by one script, which takes about a minute:
 
 ```bash
-bash scripts/m3_evidence.sh      # 19 checks; output kept in results/m3/evidence.txt
+bash scripts/m3_evidence.sh      # 25 checks (14 mutants, 7 witnesses); pre-hardening baseline in results/m3/evidence.txt
 ```
 
 The script makes each mutant from the current `02_final.pml` by an exact text replacement and
@@ -130,15 +130,15 @@ prints the difference, so the mutants cannot drift away from the final model.
 | Property | Broken by | Mutant change | Result (N = 2) |
 | :--- | :--- | :--- | :--- |
 | S1 | naive (BUG-1 + BUG-2) | | violated |
-| S2 | mutant D | reserve accepted in any non-final state | violated (K = 1) |
+| S2 | mutant D; mutant K | reserve in any non-final state (D); cancel without `(b, r)` check (K) | violated (K = 1) |
 | S3 | mutant E | withdraw accepted in any non-final state | violated (K = 1) |
 | S4 | naive (BUG-2); mutant B | `charge_ok` accepted without checking `r` | violated (K = 2) |
-| S5 | naive (BUG-3) | | violated |
-| S6 | naive (BUG-4); mutant A | `confirm_timeout` pays out reservation 1 instead of the active one | violated (K = 2) |
-| S7 | naive (BUG-4) | | violated |
+| S5 | naive (BUG-3); mutant J | confirm drops `b == current_buyer` | violated (K = 1) |
+| S6 | naive (BUG-4); mutant A; mutant J | `confirm_timeout` pays reservation 1 (A); wrong-payer payout on spoofed confirm (J) | violated (K = 2 / K = 1) |
+| S7 | naive (BUG-4); mutant L | refund drops `charge_payer` check and credits `1 - b` | violated (K = 1) |
 | L1 | mutant H | `res_timeout` removed **and** the payment service may lose a charge | violated (K = 1) |
-| L2, L5 | naive (BUG-3, L2 only); mutant F | `delivery_timeout` removed | violated (K = 1) |
-| L3, L4 | naive (BUG-5); mutant C | late `charge_ok` no longer refunded | violated (K = 1) |
+| L2, L5 | naive (BUG-3, L2 only); mutant F; mutant I (L5) | `delivery_timeout` removed (F); `confirm_timeout` sends `refund` instead of `payout` (I) | violated (K = 1) |
+| L3, L4 | naive (BUG-5); mutant C; mutant M (L4) | late `charge_ok` not refunded (C); `end_mkt` omits `pay_resp` drain (M) | violated (K = 1) |
 
 Mutant C is instructive: money stuck in escrow is still counted, so S7 **holds** on it (full
 search, K = 1). Only L3 and L4 notice that the buyer never gets the money back. Safety and
@@ -253,18 +253,18 @@ that the two processes never wait for each other forever.
 
 | Command | Accepted when | Effect, one `d_step` | Reply |
 | :--- | :--- | :--- | :--- |
-| `charge(b, r)` | `r` never charged and `balance[b] ≥ 1`; may also be declined at random | `balance[b]--, escrow++`, `r` becomes HELD, payer `b` | `charge_ok` / `charge_fail` |
-| `payout(b, r)` | charge `r` is HELD | `escrow--, seller_bal++`, `r` becomes PAID_OUT | `payout_ok` |
+| `charge(b, r)` | `r` never charged (`CHG_NONE`) and `balance[b] ≥ 1`; may decline at random (duplicate `r` sets `violation_dup_settlement` and declines) | `balance[b]--, escrow++`, `r` becomes HELD, payer `b` | `charge_ok` / `charge_fail` |
+| `payout(b, r)` | charge `r` is HELD and was paid by `b` | `escrow--, seller_bal++`, `r` becomes PAID_OUT | `payout_ok` |
 | `refund(b, r)` | charge `r` is HELD and was paid by `b` | `escrow--, balance[b]++`, `r` becomes REFUNDED | `refund_ok` |
 
 Design decisions:
 
 * **One `d_step` per transfer** (A7): no state with money "in the air" exists, and each
   `d_step` also asserts `LEDGER_OK`.
-* **Reject, never clamp.** A payout or refund of a charge that is not held moves no money. It
-  sets `violation_dup_settlement`, so S6 turns the protocol error into a readable
-  counterexample instead of silently corrupting the ledger.
-* **Refund to the payer only**, checked against `charge_payer[r]`.
+* **Reject, never clamp.** A duplicate `charge` or a payout/refund of a charge that is not held
+  (or names the wrong buyer) moves no money. It sets `violation_dup_settlement`, so S6 turns
+  the protocol error into a readable counterexample instead of silently corrupting the ledger.
+* **Payout and refund to/from the payer only**, checked against `charge_payer[r] == b`.
 * **Charges can be declined** at random, which exercises FR-8 and the cancel/decline race.
 
 ## 5. Three Properties in Detail
@@ -294,7 +294,7 @@ steps (§8). The fix is the guard `r == current_res_id`; the late charge is then
 **Requirement.** FR-13 and A7, hazard "money in transit".
 
 **Formal specification.** `[] LEDGER_OK` with
-`LEDGER_OK ≡ Σ balance[b] + escrow + seller_bal == B0`, all values non-negative.
+`LEDGER_OK ≡ Σ balance[b] + escrow + seller_bal == B0`, `0 <= balance[b] <= INIT_BAL`, `escrow >= 0`, `seller_bal >= 0`.
 
 **Verification.** Safety search, `./pan -N S7`. The same predicate is also asserted inside every
 ledger `d_step`.
@@ -365,8 +365,8 @@ spin -t -k trails/01_naive_S4.trail -c models/01_naive.pml    # replay a counter
 ```
 
 The split build (§3.4) needs `-DSPLIT_PARTICIPANTS` at the `spin -a` step, followed by the same
-`gcc` and `pan` commands. The raw outputs of the cross-checks and of the evidence script are in
-[`results/m3/`](../results/m3/).
+`gcc` and `pan` commands. The raw outputs of the pre-hardening (`605b3bc`) cross-checks and evidence script are in
+[`results/m3/`](../results/m3/). Following the Dec 8 gap-hardening update (`S1`–`S3`, `S5`, `S7`, `L4`, `L5`, `OBS_*`, and `PaymentService` guards), `02_final.pml` K=1 (all 13 checks: `164,029` safety states), `02_final.pml` K=2 (`deadlock`, `S1`, `S2`, `S5`, `S7` at `12,427,383` states; `L5` at `16,058,577` states), and `04_no_atomic.pml` K=1 (`deadlock`, `S1`, `S2`, `S5`, `S7` at `10,003,443` states; `L4` at `17,170,685` states) all passed with `0 errors`; full K=2 liveness logs, `m3_evidence.sh` (25 checks), `03_two_listings.pml`, and naive trail regeneration are left to a teammate to re-run.
 
 ## 7. Discussion
 
@@ -405,7 +405,9 @@ rebuilt and checked by `scripts/m3_evidence.sh`.
   moves, not which of its options it takes; the liveness results also rely on K bounding all
   other activity.
 * **S2 is partly true by construction**: one `current_buyer` variable cannot hold two buyers.
-  Its observer still catches a grant from a non-free listing (mutant D).
+  Its observer still catches a grant from a non-free listing (mutant D) or an unauthorized cancel (mutant K).
+* **Seller withdraw reachability in `S3`:** `Seller()` only sends `withdraw` when `ticket_state == AVAILABLE` and blocks on `seller_ch ? reply` before it can ever send `deliver`, so `withdraw` arriving in `DELIVERED` or `SETTLED` is unreachable in the participant model (`RESERVED`, `PAID`, `REFUNDED` are exercised).
+* **Aggregate escrow/refund counters in `L3` and `L4`:** `escrow == 0` and `stale_refund_pending == 0` guarantee per-charge resolution only because `K` finitely bounds total reservations.
 * **Out of scope:** lost or duplicated messages, crashes, several listings per buyer (only
   explored in the two-listing scalability model).
 

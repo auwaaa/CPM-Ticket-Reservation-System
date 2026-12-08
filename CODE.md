@@ -276,13 +276,13 @@ byte charge_payer[MAX_RES_ID];             /* who paid for r */
 
 `SUM_BUYER_BAL` and `ALL_BAL_NONNEG` ([defs.pml:89-100](models/defs.pml#L89-L100)) are written out for `N = 2, 3, 4` because PROMELA has no loops inside expressions. LTL formulas must be pure expressions. Any other `N` stops compilation with `#error`.
 
-`LEDGER_OK` ([defs.pml:104](models/defs.pml#L104)) is the money-conservation predicate (S7):
+`LEDGER_OK` ([defs.pml:105](models/defs.pml#L105)) is the money-conservation and buyer-cap predicate (S7):
 
 ```promela
-#define LEDGER_OK ((SUM_BUYER_BAL + escrow + seller_bal == B0) && ALL_BAL_NONNEG && escrow >= 0 && seller_bal >= 0)
+#define LEDGER_OK ((SUM_BUYER_BAL + escrow + seller_bal == B0) && ALL_BAL_NONNEG && ALL_BAL_LE_INIT && escrow >= 0 && seller_bal >= 0)
 ```
 
-It is used twice: by `ltl S7 { [] LEDGER_OK }` and by `assert(LEDGER_OK)` inside every ledger `d_step`.
+It is used twice: by `ltl S7 { [] LEDGER_OK }` and by `assert(LEDGER_OK)` inside every ledger `d_step`. `ALL_BAL_LE_INIT` guarantees no buyer can ever profit above `INIT_BAL` from a misdirected refund.
 
 ### 4.5 Ghost (history) variables ([defs.pml:115-128](models/defs.pml#L115-L128))
 
@@ -295,9 +295,11 @@ LTL can only talk about the **current state**. Some properties talk about **hist
 | `stale_refund_pending` | +1 on stale `charge_ok`, −1 on its `refund_ok` | L4 |
 | `payout_res` | PaymentService payout d_step | S4 |
 | `violation_mutex_reserve` | `OBS_RESERVE_GRANT()` | S2 |
+| `violation_bad_cancel` | `OBS_CANCEL(b, r)` | S2 |
 | `violation_bad_withdraw` | `OBS_WITHDRAW()` | S3 |
-| `violation_stale_accept` | `OBS_CHARGE_ACCEPT(b, r)` | S4 |
-| `violation_dup_settlement` | PaymentService settlement guard | S6 |
+| `violation_stale_accept` | `OBS_CHARGE_ACCEPT(b, r)`, `OBS_CHARGE_FAIL(b, r)` | S4 |
+| `violation_bad_confirm` | `OBS_CONFIRM(b, r)` | S5 |
+| `violation_dup_settlement` | PaymentService duplicate-charge & settlement guards | S6 |
 
 Two rules make ghosts safe:
 
@@ -310,7 +312,12 @@ They are deliberately **not declared `hidden`**: hidden variables are left out o
 
 ```promela
 inline OBS_RESERVE_GRANT() {
-    violation_mutex_reserve = (violation_mutex_reserve || ticket_state != AVAILABLE || current_buyer != NO_BUYER)
+    violation_mutex_reserve = (violation_mutex_reserve || ticket_state != AVAILABLE ||
+                               current_buyer != NO_BUYER || current_res_id != NO_RES)
+}
+inline OBS_CANCEL(ob, ores) {
+    violation_bad_cancel = (violation_bad_cancel || ticket_state != RESERVED ||
+                            ob != current_buyer || ores != current_res_id || ores == NO_RES)
 }
 inline OBS_WITHDRAW() {
     violation_bad_withdraw = (violation_bad_withdraw || ticket_state != AVAILABLE)
@@ -318,6 +325,14 @@ inline OBS_WITHDRAW() {
 inline OBS_CHARGE_ACCEPT(ob, ores) {
     violation_stale_accept = (violation_stale_accept || ticket_state != RESERVED ||
                               ob != current_buyer || ores != current_res_id || ores == NO_RES)
+}
+inline OBS_CHARGE_FAIL(ob, ores) {
+    violation_stale_accept = (violation_stale_accept || ticket_state != RESERVED ||
+                              ob != current_buyer || ores != current_res_id || ores == NO_RES)
+}
+inline OBS_CONFIRM(ob, ores) {
+    violation_bad_confirm = (violation_bad_confirm || ticket_state != DELIVERED ||
+                             ob != current_buyer || ores != current_res_id || ores == NO_RES)
 }
 ```
 
@@ -520,31 +535,37 @@ end_payment:
 ```promela
 :: cmd == charge ->
     if
-    :: (b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_NONE && balance[b] >= 1) ->
-        d_step {
-            balance[b]--; escrow++;                     /* 1 unit buyer → escrow */
-            charge_status[r] = CHG_HELD; charge_payer[r] = b;
-            assert(LEDGER_OK)
-        };
-        pay_resp ! charge_ok(b, r)
-    :: pay_resp ! charge_fail(b, r)                     /* the gateway may always decline */
+    :: (r > NO_RES && r < MAX_RES_ID && charge_status[r] != CHG_NONE) ->
+        violation_dup_settlement = true;    /* rejected: duplicate charge for same r */
+        pay_resp ! charge_fail(b, r)
+    :: else ->
+        if
+        :: (b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_NONE && balance[b] >= 1) ->
+            d_step {
+                balance[b]--; escrow++;                     /* 1 unit buyer → escrow */
+                charge_status[r] = CHG_HELD; charge_payer[r] = b;
+                assert(LEDGER_OK)
+            };
+            pay_resp ! charge_ok(b, r)
+        :: pay_resp ! charge_fail(b, r)                     /* the gateway may always decline */
+        fi
     fi
 ```
 
-* **Non-deterministic gateway:** the second branch has no guard, so even when the buyer has money, SPIN explores both "approved" and "declined". This exercises FR-8(a) and the cancel-vs-decline race.
+* **Non-deterministic gateway:** the second inner branch has no guard, so even when the buyer has money, SPIN explores both "approved" and "declined". This exercises FR-8(a) and the cancel-vs-decline race.
 * **Always answers (Assumption 4):** every `charge` produces exactly one `charge_ok` or `charge_fail`.
-* `charge_status[r] == CHG_NONE`: a reservation can be charged only once.
+* `charge_status[r] == CHG_NONE`: a reservation can be charged only once; a duplicate `charge(b, r)` sets `violation_dup_settlement` (caught by S6) and replies `charge_fail(b, r)`.
 * Bounds checks (`b < N`, `0 < r < MAX_RES_ID`) protect array indexes.
 
-### 6.2 payout ([02_final.pml:251-264](models/02_final.pml#L251-L264))
+### 6.2 payout ([02_final.pml:274-287](models/02_final.pml#L274-L287))
 
 ```promela
 :: cmd == payout ->
     if
-    :: (r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_HELD) ->
+    :: (b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_HELD && charge_payer[r] == b) ->
         d_step { escrow--; seller_bal++; charge_status[r] = CHG_PAID_OUT; payout_res = r; assert(LEDGER_OK) };
         pay_resp ! payout_ok(b, r)
-    :: else -> violation_dup_settlement = true      /* rejected: no money moves */
+    :: else -> violation_dup_settlement = true      /* rejected: unbacked, duplicate, or wrong-payer payout */
     fi
 ```
 
@@ -685,13 +706,13 @@ All processes are created inside one `atomic`, so SPIN doesn't explore orderings
 
 | ID | Formula ([properties.pml](models/properties.pml)) | What it says | How it is observed |
 | :--- | :--- | :--- | :--- |
-| **S1** ([L26](models/properties.pml#L26)) | `[] ((sale_count <= 1) && (ever_paid -> (current_buyer == sale_buyer && current_res_id == sale_res_id && sale_buyer != NO_BUYER && sale_res_id != NO_RES)))` | `PAID` entered at most once; after the sale, the `(buyer, reservation)` never changes | `sale_count` counts entries into `PAID`; `sale_*` latch the first sale |
-| **S2** ([L35](models/properties.pml#L35)) | `[] (!violation_mutex_reserve && (ticket_state == RESERVED -> (current_buyer != NO_BUYER && current_res_id != NO_RES)))` | Reservations are granted only from a free `AVAILABLE` listing; `RESERVED` always has exactly one holder | `OBS_RESERVE_GRANT` (pre-state check) |
-| **S3** ([L43](models/properties.pml#L43)) | `[] (!violation_bad_withdraw && (ticket_state == WITHDRAWN -> (!ever_paid && !ever_delivered && current_buyer == NO_BUYER && [] (ticket_state == WITHDRAWN))))` | Withdraw only from `AVAILABLE`; a withdrawn listing was never sold and stays withdrawn forever | `OBS_WITHDRAW`; the nested `[]` = "forever" |
-| **S4** ([L54](models/properties.pml#L54)) | `[] (!violation_stale_accept && (payout_res != NO_RES -> payout_res == sale_res_id))` | No stale `charge_ok` is ever accepted, and the seller is only paid for the sale's own reservation | `OBS_CHARGE_ACCEPT`; `payout_res` set by PaymentService |
-| **S5** ([L62](models/properties.pml#L62)) | `[] (seller_bal > 0 -> (ever_delivered && deliveryConfirmed && ticket_state == SETTLED))` | The seller has money only after delivery **and** confirmation (explicit or by `confirm_timeout`) | real variables plus `ever_delivered` |
-| **S6** ([L69](models/properties.pml#L69)) | `[] (!violation_dup_settlement && seller_bal <= 1)` | No payout/refund of a charge that is not `HELD`; seller paid at most once | PaymentService settlement guard |
-| **S7** ([L75](models/properties.pml#L75)) | `[] LEDGER_OK` | Σ balances + escrow + seller = `B0` and nothing negative, in **every** state | pure state predicate |
+| **S1** | `[] ((sale_count <= 1) && ((PAID \|\| DELIVERED \|\| SETTLED \|\| REFUNDED) -> (ever_paid && sale_count == 1)) && (ever_paid -> (current_buyer == sale_buyer && current_res_id == sale_res_id && sale_buyer != NO_BUYER && sale_res_id != NO_RES)))` | `PAID` entered at most once; post-payment states always latch ghosts; `(buyer, reservation)` never changes | `sale_count` counts entries into `PAID`; `sale_*` latch the first sale |
+| **S2** | `[] (!violation_mutex_reserve && !violation_bad_cancel && (ticket_state == RESERVED -> (current_buyer != NO_BUYER && current_res_id != NO_RES)))` | Reservations granted only from `AVAILABLE` and canceled only by active `(b, r)`; `RESERVED` always has one holder | `OBS_RESERVE_GRANT`, `OBS_CANCEL` (pre-state checks) |
+| **S3** | `[] (!violation_bad_withdraw && (ticket_state == WITHDRAWN -> (!ever_paid && !ever_delivered && current_buyer == NO_BUYER && current_res_id == NO_RES && seller_bal == 0 && [] (ticket_state == WITHDRAWN))))` | Withdraw only from `AVAILABLE`; withdrawn listing was never sold, has no active `r` or payout, stays withdrawn forever | `OBS_WITHDRAW`; the nested `[]` = "forever" |
+| **S4** | `[] (!violation_stale_accept && (payout_res != NO_RES -> payout_res == sale_res_id))` | No stale `charge_ok` or `charge_fail` accepted; seller paid only for the sale's own reservation | `OBS_CHARGE_ACCEPT`, `OBS_CHARGE_FAIL`; `payout_res` set by PaymentService |
+| **S5** | `[] (!violation_bad_confirm && (seller_bal > 0 -> (ever_delivered && deliveryConfirmed && ticket_state == SETTLED)))` | Confirm accepted only in `DELIVERED` for active `(b, r)`; seller paid only after delivery **and** confirmation | `OBS_CONFIRM`, real variables plus `ever_delivered` |
+| **S6** | `[] (!violation_dup_settlement && seller_bal <= 1)` | No duplicate `charge` and no payout/refund of a non-`HELD` or wrong-payer charge; seller paid at most once | PaymentService duplicate-charge & settlement guards |
+| **S7** | `[] LEDGER_OK` | Σ balances + escrow + seller = `B0`, `0 <= balance[b] <= INIT_BAL`, `escrow >= 0`, `seller_bal >= 0` in **every** state | pure state predicate |
 
 S4 note: a stale payment may sit in escrow until it is refunded. That is not an S4 violation (the proposal says so explicitly); it is what L4 is about.
 
@@ -699,24 +720,29 @@ S4 note: a stale payment may sit in escrow until it is refunded. That is not an 
 
 | ID | Formula | What it says |
 | :--- | :--- | :--- |
-| **L1** ([L82](models/properties.pml#L82)) | `[] (ticket_state == RESERVED -> <> (ticket_state == AVAILABLE \|\| ticket_state == PAID))` | Every reservation ends |
-| **L2** ([L88](models/properties.pml#L88)) | `[] (ticket_state == PAID -> <> (ever_delivered \|\| (ticket_state == REFUNDED && charge_status[sale_res_id] == CHG_REFUNDED)))` | A paid ticket is delivered, or the buyer **actually** gets the money back (not just a state label) |
-| **L3** ([L95](models/properties.pml#L95)) | `[] (escrow > 0 -> <> (escrow == 0))` | Escrow always drains |
-| **L4** ([L101](models/properties.pml#L101)) | `[] (stale_refund_pending > 0 -> <> (stale_refund_pending == 0))` | Every late payment is refunded |
-| **L5** ([L107](models/properties.pml#L107)) | `[] (ticket_state == PAID -> <> (ticket_state == SETTLED \|\| ticket_state == REFUNDED))` | Every sale reaches a terminal state |
+| **L1** | `[] (ticket_state == RESERVED -> <> (ticket_state == AVAILABLE \|\| ticket_state == PAID))` | Every reservation ends |
+| **L2** | `[] (ticket_state == PAID -> <> (ever_delivered \|\| (ticket_state == REFUNDED && charge_status[sale_res_id] == CHG_REFUNDED)))` | A paid ticket is delivered, or the buyer **actually** gets the money back (not just a state label) |
+| **L3** | `[] (escrow > 0 -> <> (escrow == 0))` | Escrow always drains |
+| **L4** | `[] ((stale_refund_pending > 0 \|\| (is_terminal && escrow > 0)) -> <> (stale_refund_pending == 0 && escrow == 0))` | Every late payment (including any still in `pay_resp` after termination) is refunded and escrow empties |
+| **L5** | `[] (ticket_state == PAID -> <> ((ticket_state == SETTLED && seller_bal == 1 && charge_status[sale_res_id] == CHG_PAID_OUT) \|\| (ticket_state == REFUNDED && charge_status[sale_res_id] == CHG_REFUNDED)))` | Every sale reaches `SETTLED` with the seller paid out, or `REFUNDED` with the buyer refunded |
 
 L2 note: a first draft used `(ticket_state == PAID && delivery_timed_out)` as the trigger. That is **vacuous**: the flag was set in the same step that left `PAID`, so the trigger could never be true and the property would pass for a silly reason. We replaced it, and the flag was later removed.
 
 ### 9.4 Why the properties are trustworthy
 
 * **Non-vacuity (witness claims):** for each key scenario X we checked a claim "X never happens" on the final model. SPIN **violated** each one, which proves X is reachable: refund after non-delivery, settlement with payout, withdrawal, pending stale refund, the ABA situation, two charges held at once, a sale after three reservations.
-* **Mutation tests** (single bugs injected into a copy of `02_final.pml`):
+* **Mutation tests** (14 single-fault mutants `A`–`M` rebuilt from `02_final.pml` by `scripts/m3_evidence.sh`):
 
 | Mutant | Change | Caught by | Not caught by |
 | :--- | :--- | :--- | :--- |
 | A | `confirm_timeout` pays reservation 1 instead of `current_res_id` | S6 | S1, S4, S5, S7 |
 | B | `charge_ok` guard drops `r == current_res_id` | S4, S1 | S7 |
 | C | stale `charge_ok` not refunded | L3, L4 | S7, L1, L5 |
+| I | `confirm_timeout` sends `refund` instead of `payout` | L5 | S4, S5, S6, S7, L2, L3, L4 |
+| J | `confirm` drops `b == current_buyer` | S5, S6 | — |
+| K | `cancel` drops `(b, r)` ownership check | S2 | — |
+| L | `refund` drops `charge_payer[r] == b` and credits `balance[1 - b]` | S7 | — |
+| M | `end_mkt` omits `pay_resp` drain | L4, L3 | — |
 
 Mutant C is the key insight: stuck money is still **counted**, so S7 passes. Only liveness notices that it never comes back. Hence both safety and liveness are needed.
 

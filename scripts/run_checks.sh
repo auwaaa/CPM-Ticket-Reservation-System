@@ -30,7 +30,7 @@ MODEL_BASE="$(basename "$MODEL_PATH" .pml)"
 TIMESTAMP="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 
 cleanup() {
-    rm -f pan pan.c pan.h pan.b pan.m pan.p pan.t _spin_nvr.tmp
+    rm -f pan pan.exe pan.c pan.h pan.b pan.m pan.p pan.t _spin_nvr.tmp
 }
 trap cleanup EXIT
 

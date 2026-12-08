@@ -78,6 +78,7 @@ end_active:
             if
             :: (ticket_state == RESERVED && b == current_buyer && r == current_res_id && r != NO_RES && b < N) ->
                 d_step {
+                    OBS_CANCEL(b, r);
                     current_buyer = NO_BUYER;
                     current_res_id = NO_RES;
                     ticket_state = AVAILABLE
@@ -103,6 +104,7 @@ end_active:
             if
             :: (ticket_state == DELIVERED && b == current_buyer && r == current_res_id && r != NO_RES && b < N) ->
                 d_step {
+                    OBS_CONFIRM(b, r);
                     deliveryConfirmed = true;
                     ticket_state = SETTLED
                 };
@@ -142,6 +144,7 @@ end_active:
             if
             :: (ticket_state == RESERVED && b == current_buyer && r == current_res_id && r != NO_RES) ->
                 d_step {
+                    OBS_CHARGE_FAIL(b, r);
                     current_buyer = NO_BUYER;
                     current_res_id = NO_RES;
                     ticket_state = AVAILABLE
@@ -257,21 +260,27 @@ end_payment:
         if
         :: cmd == charge ->
             if
-            :: (b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_NONE && balance[b] >= 1) ->
-                d_step {
-                    balance[b]--;
-                    escrow++;
-                    charge_status[r] = CHG_HELD;
-                    charge_payer[r] = b;
-                    assert(LEDGER_OK)
-                };
-                pay_resp ! charge_ok(b, r)
-            :: pay_resp ! charge_fail(b, r)        /* gateway declines (Assumption 4: always answers) */
+            :: (r > NO_RES && r < MAX_RES_ID && charge_status[r] != CHG_NONE) ->
+                violation_dup_settlement = true;    /* rejected: duplicate charge for same r */
+                pay_resp ! charge_fail(b, r)
+            :: else ->
+                if
+                :: (b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_NONE && balance[b] >= 1) ->
+                    d_step {
+                        balance[b]--;
+                        escrow++;
+                        charge_status[r] = CHG_HELD;
+                        charge_payer[r] = b;
+                        assert(LEDGER_OK)
+                    };
+                    pay_resp ! charge_ok(b, r)
+                :: pay_resp ! charge_fail(b, r)    /* gateway declines (Assumption 4: always answers) */
+                fi
             fi
 
         :: cmd == payout ->
             if
-            :: (r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_HELD) ->
+            :: (b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_HELD && charge_payer[r] == b) ->
                 d_step {
                     escrow--;
                     seller_bal++;
@@ -281,7 +290,7 @@ end_payment:
                 };
                 pay_resp ! payout_ok(b, r)
             :: else ->
-                violation_dup_settlement = true     /* rejected: unbacked or duplicate payout */
+                violation_dup_settlement = true     /* rejected: unbacked, duplicate, or wrong-payer payout */
             fi
 
         :: cmd == refund ->

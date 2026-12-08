@@ -79,14 +79,17 @@ byte charge_payer[MAX_RES_ID];
 byte charge_listing[MAX_RES_ID];
 
 #if N == 2
-#define SUM_BUYER_BAL  (balance[0] + balance[1])
-#define ALL_BAL_NONNEG (balance[0] >= 0 && balance[1] >= 0)
+#define SUM_BUYER_BAL   (balance[0] + balance[1])
+#define ALL_BAL_NONNEG  (balance[0] >= 0 && balance[1] >= 0)
+#define ALL_BAL_LE_INIT (balance[0] <= INIT_BAL && balance[1] <= INIT_BAL)
 #elif N == 3
-#define SUM_BUYER_BAL  (balance[0] + balance[1] + balance[2])
-#define ALL_BAL_NONNEG (balance[0] >= 0 && balance[1] >= 0 && balance[2] >= 0)
+#define SUM_BUYER_BAL   (balance[0] + balance[1] + balance[2])
+#define ALL_BAL_NONNEG  (balance[0] >= 0 && balance[1] >= 0 && balance[2] >= 0)
+#define ALL_BAL_LE_INIT (balance[0] <= INIT_BAL && balance[1] <= INIT_BAL && balance[2] <= INIT_BAL)
 #elif N == 4
-#define SUM_BUYER_BAL  (balance[0] + balance[1] + balance[2] + balance[3])
-#define ALL_BAL_NONNEG (balance[0] >= 0 && balance[1] >= 0 && balance[2] >= 0 && balance[3] >= 0)
+#define SUM_BUYER_BAL   (balance[0] + balance[1] + balance[2] + balance[3])
+#define ALL_BAL_NONNEG  (balance[0] >= 0 && balance[1] >= 0 && balance[2] >= 0 && balance[3] >= 0)
+#define ALL_BAL_LE_INIT (balance[0] <= INIT_BAL && balance[1] <= INIT_BAL && balance[2] <= INIT_BAL && balance[3] <= INIT_BAL)
 #else
 #error "Unsupported N in 03_two_listings.pml"
 #endif
@@ -100,7 +103,7 @@ byte charge_listing[MAX_RES_ID];
 #error "03_two_listings.pml expects M == 2"
 #endif
 
-#define LEDGER_OK ((SUM_BUYER_BAL + escrow + SUM_SELLER_BAL == B0) && ALL_BAL_NONNEG && escrow >= 0 && ALL_SELLER_NONNEG)
+#define LEDGER_OK ((SUM_BUYER_BAL + escrow + SUM_SELLER_BAL == B0) && ALL_BAL_NONNEG && ALL_BAL_LE_INIT && escrow >= 0 && ALL_SELLER_NONNEG)
 
 /* Per-listing ghost variables */
 byte sale_count[M]     = 0;
@@ -112,13 +115,21 @@ byte payout_res[M]     = NO_RES;
 byte stale_refund_pending = 0;
 
 bool violation_mutex_reserve  = false;
+bool violation_bad_cancel     = false;
 bool violation_bad_withdraw   = false;
 bool violation_stale_accept   = false;
+bool violation_bad_confirm    = false;
 bool violation_dup_settlement = false;
 bool violation_cross_listing  = false;
 
 inline OBS_RESERVE_GRANT(ol) {
-    violation_mutex_reserve = (violation_mutex_reserve || ticket_state[ol] != AVAILABLE || current_buyer[ol] != NO_BUYER)
+    violation_mutex_reserve = (violation_mutex_reserve || ticket_state[ol] != AVAILABLE ||
+                               current_buyer[ol] != NO_BUYER || current_res_id[ol] != NO_RES)
+}
+
+inline OBS_CANCEL(ol, ob, ores) {
+    violation_bad_cancel = (violation_bad_cancel || ticket_state[ol] != RESERVED ||
+                            ob != current_buyer[ol] || ores != current_res_id[ol] || ores == NO_RES)
 }
 
 inline OBS_WITHDRAW(ol) {
@@ -128,6 +139,16 @@ inline OBS_WITHDRAW(ol) {
 inline OBS_CHARGE_ACCEPT(ol, ob, ores) {
     violation_stale_accept = (violation_stale_accept || ticket_state[ol] != RESERVED ||
                               ob != current_buyer[ol] || ores != current_res_id[ol] || ores == NO_RES)
+}
+
+inline OBS_CHARGE_FAIL(ol, ob, ores) {
+    violation_stale_accept = (violation_stale_accept || ticket_state[ol] != RESERVED ||
+                              ob != current_buyer[ol] || ores != current_res_id[ol] || ores == NO_RES)
+}
+
+inline OBS_CONFIRM(ol, ob, ores) {
+    violation_bad_confirm = (violation_bad_confirm || ticket_state[ol] != DELIVERED ||
+                             ob != current_buyer[ol] || ores != current_res_id[ol] || ores == NO_RES)
 }
 
 inline REPLY_BUYER(ob, omsg, ores) {
@@ -226,6 +247,7 @@ end_active:
             if
             :: (ticket_state[l] == RESERVED && b == current_buyer[l] && r == current_res_id[l] && r != NO_RES && b < N) ->
                 d_step {
+                    OBS_CANCEL(l, b, r);
                     current_buyer[l] = NO_BUYER;
                     current_res_id[l] = NO_RES;
                     ticket_state[l] = AVAILABLE
@@ -251,6 +273,7 @@ end_active:
             if
             :: (ticket_state[l] == DELIVERED && b == current_buyer[l] && r == current_res_id[l] && r != NO_RES && b < N) ->
                 d_step {
+                    OBS_CONFIRM(l, b, r);
                     deliveryConfirmed[l] = true;
                     ticket_state[l] = SETTLED
                 };
@@ -289,6 +312,7 @@ end_active:
             if
             :: (ticket_state[l] == RESERVED && b == current_buyer[l] && r == current_res_id[l] && r != NO_RES) ->
                 d_step {
+                    OBS_CHARGE_FAIL(l, b, r);
                     current_buyer[l] = NO_BUYER;
                     current_res_id[l] = NO_RES;
                     ticket_state[l] = AVAILABLE
@@ -451,22 +475,29 @@ end_payment:
         if
         :: (cmd == charge) ->
             if
-            :: (l < M && b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_NONE && balance[b] >= 1) ->
-                d_step {
-                    balance[b]--;
-                    escrow++;
-                    charge_status[r] = CHG_HELD;
-                    charge_payer[r] = b;
-                    charge_listing[r] = l;
-                    assert(LEDGER_OK)
-                };
-                pay_resp ! charge_ok(l, b, r)
-            :: pay_resp ! charge_fail(l, b, r)
+            :: (r > NO_RES && r < MAX_RES_ID && charge_status[r] != CHG_NONE) ->
+                violation_dup_settlement = true;
+                pay_resp ! charge_fail(l, b, r)
+            :: else ->
+                if
+                :: (l < M && b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_NONE && balance[b] >= 1) ->
+                    d_step {
+                        balance[b]--;
+                        escrow++;
+                        charge_status[r] = CHG_HELD;
+                        charge_payer[r] = b;
+                        charge_listing[r] = l;
+                        assert(LEDGER_OK)
+                    };
+                    pay_resp ! charge_ok(l, b, r)
+                :: pay_resp ! charge_fail(l, b, r)
+                fi
             fi
 
         :: (cmd == payout) ->
             if
-            :: (l < M && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_HELD && charge_listing[r] == l) ->
+            :: (l < M && b < N && r > NO_RES && r < MAX_RES_ID && charge_status[r] == CHG_HELD &&
+                charge_payer[r] == b && charge_listing[r] == l) ->
                 d_step {
                     escrow--;
                     seller_bal[l]++;
@@ -520,6 +551,10 @@ init {
 /* === LTL Specifications for M = 2 Listings === */
 ltl S1 {
     [] ( (sale_count[0] <= 1) && (sale_count[1] <= 1) &&
+         ((ticket_state[0] == PAID || ticket_state[0] == DELIVERED ||
+           ticket_state[0] == SETTLED || ticket_state[0] == REFUNDED) -> (ever_paid[0] && sale_count[0] == 1)) &&
+         ((ticket_state[1] == PAID || ticket_state[1] == DELIVERED ||
+           ticket_state[1] == SETTLED || ticket_state[1] == REFUNDED) -> (ever_paid[1] && sale_count[1] == 1)) &&
          (ever_paid[0] -> (current_buyer[0] == sale_buyer[0] && current_res_id[0] == sale_res_id[0] &&
                            sale_buyer[0] != NO_BUYER && sale_res_id[0] != NO_RES)) &&
          (ever_paid[1] -> (current_buyer[1] == sale_buyer[1] && current_res_id[1] == sale_res_id[1] &&
@@ -527,15 +562,15 @@ ltl S1 {
 }
 
 ltl S2 {
-    [] ( !violation_mutex_reserve &&
+    [] ( !violation_mutex_reserve && !violation_bad_cancel &&
          (ticket_state[0] == RESERVED -> (current_buyer[0] != NO_BUYER && current_res_id[0] != NO_RES)) &&
          (ticket_state[1] == RESERVED -> (current_buyer[1] != NO_BUYER && current_res_id[1] != NO_RES)) )
 }
 
 ltl S3 {
     [] ( !violation_bad_withdraw &&
-         (ticket_state[0] == WITHDRAWN -> (!ever_paid[0] && !ever_delivered[0] && current_buyer[0] == NO_BUYER && [] (ticket_state[0] == WITHDRAWN))) &&
-         (ticket_state[1] == WITHDRAWN -> (!ever_paid[1] && !ever_delivered[1] && current_buyer[1] == NO_BUYER && [] (ticket_state[1] == WITHDRAWN))) )
+         (ticket_state[0] == WITHDRAWN -> (!ever_paid[0] && !ever_delivered[0] && current_buyer[0] == NO_BUYER && current_res_id[0] == NO_RES && seller_bal[0] == 0 && [] (ticket_state[0] == WITHDRAWN))) &&
+         (ticket_state[1] == WITHDRAWN -> (!ever_paid[1] && !ever_delivered[1] && current_buyer[1] == NO_BUYER && current_res_id[1] == NO_RES && seller_bal[1] == 0 && [] (ticket_state[1] == WITHDRAWN))) )
 }
 
 ltl S4 {
@@ -545,7 +580,8 @@ ltl S4 {
 }
 
 ltl S5 {
-    [] ( (seller_bal[0] > 0 -> (ever_delivered[0] && deliveryConfirmed[0] && ticket_state[0] == SETTLED)) &&
+    [] ( !violation_bad_confirm &&
+         (seller_bal[0] > 0 -> (ever_delivered[0] && deliveryConfirmed[0] && ticket_state[0] == SETTLED)) &&
          (seller_bal[1] > 0 -> (ever_delivered[1] && deliveryConfirmed[1] && ticket_state[1] == SETTLED)) )
 }
 
@@ -572,10 +608,10 @@ ltl L3 {
 }
 
 ltl L4 {
-    [] ( stale_refund_pending > 0 -> <> (stale_refund_pending == 0) )
+    [] ( (stale_refund_pending > 0 || (all_terminal && escrow > 0)) -> <> (stale_refund_pending == 0 && escrow == 0) )
 }
 
 ltl L5 {
-    [] ( (ticket_state[0] == PAID -> <> (ticket_state[0] == SETTLED || ticket_state[0] == REFUNDED)) &&
-         (ticket_state[1] == PAID -> <> (ticket_state[1] == SETTLED || ticket_state[1] == REFUNDED)) )
+    [] ( (ticket_state[0] == PAID -> <> ((ticket_state[0] == SETTLED && seller_bal[0] == 1 && charge_status[sale_res_id[0]] == CHG_PAID_OUT) || (ticket_state[0] == REFUNDED && charge_status[sale_res_id[0]] == CHG_REFUNDED))) &&
+         (ticket_state[1] == PAID -> <> ((ticket_state[1] == SETTLED && seller_bal[1] == 1 && charge_status[sale_res_id[1]] == CHG_PAID_OUT) || (ticket_state[1] == REFUNDED && charge_status[sale_res_id[1]] == CHG_REFUNDED))) )
 }
