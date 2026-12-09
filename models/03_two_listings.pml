@@ -347,7 +347,7 @@ end_mkt:
     od
 }
 
-/* === Participants: Seller(l) and Buyer(id) === */
+/* === Participants: Seller(l) and Buyer(id) (no client-side atomic) === */
 proctype Seller(byte l) {
     mtype:msg reply;
     bool withdraw_tried  = false;
@@ -355,14 +355,13 @@ proctype Seller(byte l) {
 
 end_seller:
     do
-    :: atomic { (ticket_state[l] == AVAILABLE && !withdraw_tried) ->
+    :: (ticket_state[l] == AVAILABLE && !withdraw_tried) ->
         withdraw_tried = true;
         mkt_req ! withdraw(l, l, NO_RES);
         seller_ch[l] ? reply;
         reply = 0
-       }
 
-    :: atomic { (ticket_state[l] == PAID && !deliver_decided) ->
+    :: (ticket_state[l] == PAID && !deliver_decided) ->
         deliver_decided = true;
         if
         :: mkt_req ! deliver(l, l, NO_RES);
@@ -370,7 +369,6 @@ end_seller:
            reply = 0
         :: skip
         fi
-       }
     od
 }
 
@@ -386,11 +384,8 @@ proctype Buyer(byte id) {
 end_buyer:
     do
     /* Attempt to reserve listing 0 or listing 1 (up to K attempts total) */
-    :: atomic { (attempts < K && (ticket_state[0] == AVAILABLE || ticket_state[1] == AVAILABLE)) ->
-        if
-        :: (ticket_state[0] == AVAILABLE) -> l = 0
-        :: (ticket_state[1] == AVAILABLE) -> l = 1
-        fi;
+    :: (attempts < K && ticket_state[0] == AVAILABLE) ->
+        l = 0;
         attempts++;
         mkt_req ! reserve(l, id, NO_RES);
         buyer_ch[id] ? reply, tmp_r;
@@ -405,38 +400,59 @@ end_buyer:
         :: else -> skip
         fi;
         reply = 0; tmp_r = 0; l = 0
-       }
+
+    :: (attempts < K && ticket_state[1] == AVAILABLE) ->
+        l = 1;
+        attempts++;
+        mkt_req ! reserve(l, id, NO_RES);
+        buyer_ch[id] ? reply, tmp_r;
+        if
+        :: reply == reserve_ok ->
+            my_res[l] = tmp_r;
+            if
+            :: mkt_req ! cancel(l, id, my_res[l]);
+               buyer_ch[id] ? reply, tmp_r
+            :: skip
+            fi
+        :: else -> skip
+        fi;
+        reply = 0; tmp_r = 0; l = 0
 
     /* Confirm delivery on listing 0 or 1 when winning buyer */
-    :: atomic { ((ticket_state[0] == DELIVERED && current_buyer[0] == id && !confirm_decided[0]) ||
-                 (ticket_state[1] == DELIVERED && current_buyer[1] == id && !confirm_decided[1])) ->
+    :: (ticket_state[0] == DELIVERED && current_buyer[0] == id && !confirm_decided[0]) ->
+        confirm_decided[0] = true;
         if
-        :: (ticket_state[0] == DELIVERED && current_buyer[0] == id && !confirm_decided[0]) -> l = 0
-        :: (ticket_state[1] == DELIVERED && current_buyer[1] == id && !confirm_decided[1]) -> l = 1
-        fi;
-        confirm_decided[l] = true;
-        if
-        :: mkt_req ! confirm(l, id, my_res[l]);
+        :: mkt_req ! confirm(0, id, my_res[0]);
            buyer_ch[id] ? reply, tmp_r
         :: skip
         fi;
-        reply = 0; tmp_r = 0; l = 0
-       }
+        reply = 0; tmp_r = 0
+
+    :: (ticket_state[1] == DELIVERED && current_buyer[1] == id && !confirm_decided[1]) ->
+        confirm_decided[1] = true;
+        if
+        :: mkt_req ! confirm(1, id, my_res[1]);
+           buyer_ch[id] ? reply, tmp_r
+        :: skip
+        fi;
+        reply = 0; tmp_r = 0
 
     /* Spoofed / stale request against another holder (at most once per buyer) */
-    :: atomic { (!spoofed && ((current_buyer[0] != id && current_buyer[0] != NO_BUYER && !is_terminal(0)) ||
-                              (current_buyer[1] != id && current_buyer[1] != NO_BUYER && !is_terminal(1)))) ->
+    :: (!spoofed && current_buyer[0] != id && current_buyer[0] != NO_BUYER && !is_terminal(0)) ->
         spoofed = true;
         if
-        :: (current_buyer[0] != id && current_buyer[0] != NO_BUYER && !is_terminal(0)) -> l = 0
-        :: (current_buyer[1] != id && current_buyer[1] != NO_BUYER && !is_terminal(1)) -> l = 1
+        :: mkt_req ! cancel(0, id, 1);  buyer_ch[id] ? reply, tmp_r
+        :: mkt_req ! confirm(0, id, 1); buyer_ch[id] ? reply, tmp_r
         fi;
+        reply = 0; tmp_r = 0
+
+    :: (!spoofed && current_buyer[1] != id && current_buyer[1] != NO_BUYER && !is_terminal(1)) ->
+        spoofed = true;
         if
-        :: mkt_req ! cancel(l, id, 1);  buyer_ch[id] ? reply, tmp_r
-        :: mkt_req ! confirm(l, id, 1); buyer_ch[id] ? reply, tmp_r
+        :: mkt_req ! cancel(1, id, 1);  buyer_ch[id] ? reply, tmp_r
+        :: mkt_req ! confirm(1, id, 1); buyer_ch[id] ? reply, tmp_r
         fi;
-        reply = 0; tmp_r = 0; l = 0
-       }
+        reply = 0; tmp_r = 0
     od
 }
 

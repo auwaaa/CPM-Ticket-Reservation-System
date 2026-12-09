@@ -6,22 +6,20 @@
  * hardened models differ ONLY in Marketplace and PaymentService.
  * Reviewed, verified, and documented in docs/m2_participants_and_assumptions.md.
  *
- * Design rules:
+ * Design rules (revised to preserve full client-side concurrency):
+ *  - NO `atomic` / `d_step` in Seller or Buyer: participants run fully
+ *    asynchronously and may be preempted at ANY step — between observing
+ *    `ticket_state` and sending a request (TOCTOU / stale requests), or
+ *    between receiving `reserve_ok` and sending `cancel` (late cancel racing
+ *    with `charge_ok`, `res_timeout`, or `PAID`);
  *  - every command is immediately followed by reading its 1-to-1 reply (FR-3);
- *  - each "decide -> send -> await reply" step is one atomic action of the
- *    participant (it blocks inside the atomic until the reply arrives, which
- *    lets the other processes run in the meantime);
- *  - every non-deterministic choice is made once (bounded by flags), so there
- *    are no busy-wait `skip` loops that could hide liveness violations;
- *  - an idle participant blocks at an end-label, which is a valid end state.
- *    There is deliberately no `:: is_terminal -> break`: every guard is false
- *    once the listing is terminal, so participants stop cleanly anyway, and
- *    the N+1 possible orders of "who exits first" are not explored (this
- *    alone cut the N=2, K=2 state space from 20.0 M to 12.4 M states);
- *  - a buyer only tries to reserve when it sees the listing AVAILABLE, and
- *    only spoofs while ANOTHER buyer holds the listing (the only moment a
- *    spoof can do harm). Both keep the FR-4 race and the ABA scenario while
- *    pruning interleavings that can only be rejected.
+ *  - every non-deterministic choice is bounded by flags / K, so there are no
+ *    busy-wait `skip` loops that could hide liveness violations;
+ *  - an idle participant blocks at an end-label (`end_seller` / `end_buyer`),
+ *    which is a valid end state without needing `:: is_terminal -> break`;
+ *  - guards model a client acting on its observed state (e.g. seeing AVAILABLE
+ *    before clicking Reserve) without atomicity, so concurrent races and late
+ *    rejected commands are fully explored by SPIN.
  */
 #define SELLER_ID 0   /* sender_id field is unused for seller commands */
 
@@ -32,16 +30,16 @@ proctype Seller() {
 
 end_seller:
     do
-    /* FR-5: optionally withdraw while AVAILABLE (may race with a reserve) */
-    :: atomic { (ticket_state == AVAILABLE && !withdraw_tried) ->
+    /* FR-5: optionally withdraw after observing AVAILABLE
+     * (no atomic -> may be preempted before send, exercising late withdraw) */
+    :: (ticket_state == AVAILABLE && !withdraw_tried) ->
         withdraw_tried = true;
         mkt_req ! withdraw(SELLER_ID, NO_RES);
         seller_ch ? reply;
         reply = 0
-       }
 
-    /* FR-10: in PAID, either deliver (races with delivery_timeout) or never deliver */
-    :: atomic { (ticket_state == PAID && !deliver_decided) ->
+    /* FR-10: after observing PAID, either deliver (races with delivery_timeout) or never deliver */
+    :: (ticket_state == PAID && !deliver_decided) ->
         deliver_decided = true;
         if
         :: mkt_req ! deliver(SELLER_ID, NO_RES);
@@ -49,7 +47,6 @@ end_seller:
            reply = 0
         :: skip    /* non-delivery: delivery_timeout must refund the buyer (L2) */
         fi
-       }
     od
 }
 
@@ -63,8 +60,9 @@ proctype Buyer(byte id) {
 
 end_buyer:
     do
-    /* FR-4 / FR-6: reserve; the Marketplace auto-charges on accept (no `pay` command) */
-    :: atomic { (attempts < K && ticket_state == AVAILABLE) ->
+    /* FR-4 / FR-6: reserve after observing AVAILABLE (Marketplace auto-charges on accept)
+     * No atomic: allows TOCTOU preemption before send AND arbitrary delay before cancel */
+    :: (attempts < K && ticket_state == AVAILABLE) ->
         attempts++;
         mkt_req ! reserve(id, NO_RES);
         buyer_ch[id] ? reply, tmp_r;
@@ -72,34 +70,34 @@ end_buyer:
         :: reply == reserve_ok ->
             my_res = tmp_r;
             if
-            :: mkt_req ! cancel(id, my_res);    /* FR-8(b): races with charge result / res_timeout */
+            :: mkt_req ! cancel(id, my_res);    /* FR-8(b): races with charge result / res_timeout / PAID */
                buyer_ch[id] ? reply, tmp_r
-            :: skip                            /* wait or abandon: charge / res_timeout resolve it */
+            :: skip                             /* wait or abandon: charge / res_timeout resolve it */
             fi
-        :: else -> skip                        /* reserve_fail: lost the race */
+        :: else -> skip                         /* reserve_fail: lost the race */
         fi;
-        reply = 0; tmp_r = 0
-       }
+        reply = 0;
+        tmp_r = 0
 
     /* FR-11: the winning buyer either confirms explicitly or stays silent (confirm_timeout) */
-    :: atomic { (ticket_state == DELIVERED && current_buyer == id && !confirm_decided) ->
+    :: (ticket_state == DELIVERED && current_buyer == id && !confirm_decided) ->
         confirm_decided = true;
         if
         :: mkt_req ! confirm(id, my_res);
            buyer_ch[id] ? reply, tmp_r
         :: skip
         fi;
-        reply = 0; tmp_r = 0
-       }
+        reply = 0;
+        tmp_r = 0
 
     /* Spoofed / stale request, at most once per buyer: must be rejected without effect */
-    :: atomic { (!spoofed && current_buyer != id && current_buyer != NO_BUYER && !is_terminal) ->
+    :: (!spoofed && current_buyer != id && current_buyer != NO_BUYER && !is_terminal) ->
         spoofed = true;
         if
         :: mkt_req ! cancel(id, 1);  buyer_ch[id] ? reply, tmp_r
         :: mkt_req ! confirm(id, 1); buyer_ch[id] ? reply, tmp_r
         fi;
-        reply = 0; tmp_r = 0
-       }
+        reply = 0;
+        tmp_r = 0
     od
 }

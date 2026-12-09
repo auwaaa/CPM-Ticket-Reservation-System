@@ -76,15 +76,35 @@ During requirements review, a consistency gap was identified between allowing pa
 
 ---
 
-## 4. State-Space Engineering in `Seller()` and `Buyer(byte id)`
+## 4. Concurrency Preservation & State-Space Engineering in `Seller()` and `Buyer(byte id)`
 
-Because `N` buyers and `Seller` share guards over global state (`ticket_state`, `current_buyer`), naive participant structure easily triggers state-space explosion. Three structural rules in M2 keep `N = 2, K = 2` tractable (documented quantitatively in [`m3_ltl_and_counterexamples.md`](m3_ltl_and_counterexamples.md), Section 7):
+In formal verification with SPIN, the goal is to **stress-test the protocol under worst-case asynchronous interleavings**—not to over-synchronize the model until it looks artificially clean. Following design review feedback on avoiding `atomic` overuse, **`Seller()` and `Buyer(byte id)` contain zero `atomic` and zero `d_step` blocks**.
 
-1. **Atomic `"decide → send → await reply"` steps:** Each participant command and its immediate reply read (`buyer_ch[id] ? reply, tmp_r` or `seller_ch ? reply`) are wrapped in `atomic { ... }`. Whenever the reply channel is empty, PROMELA automatically suspends atomicity at the blocking receive so `Marketplace` and `PaymentService` can run, while eliminating meaningless internal interleavings before the send and after the receive (e.g., clearing `reply = 0; tmp_r = 0` inside the same block).
-2. **Pre-filtering futile requests without suppressing real races:**
-   * `Buyer` checks `ticket_state == AVAILABLE` before entering its `reserve` block. Because `Marketplace` processes `mkt_req` asynchronously, **both buyers (and `Seller` withdrawing) can still observe `AVAILABLE` concurrently and enqueue competing commands**, preserving all `FR-4` and `FR-5` races while pruning blind reserve spam in `PAID`/`DELIVERED`/terminal states.
-   * `Buyer` restricts its `spoofed` attempt to `!spoofed && current_buyer != id && current_buyer != NO_BUYER && !is_terminal`—the only window where an unauthorized request can threaten safety (`S5` in `01_naive.pml`).
-3. **Idle termination at `end_seller:` / `end_buyer:` (no `is_terminal -> break`):** Rather than adding an explicit `:: is_terminal -> break` branch, every guard in `Seller()` and `Buyer(byte id)` becomes false once the listing reaches a terminal state (`SETTLED`, `WITHDRAWN`, `REFUNDED`). All participants block cleanly at their `end_*` labels (valid end states in SPIN), avoiding $(N + 1)!$ irrelevant exit-order permutations. Together with M1/M3 optimizations, this reduced the `N = 2, K = 2` state space from **19,976,231 to 12,427,383 stored states** (and `K = 1` from **298,241 to 164,029 states**).
+### 4.1 Why Client-Side `atomic` Was Removed
+
+Wrapping entire participant branches (`check guard -> send -> await reply -> optional cancel`) in `atomic { ... }` was initially used to shrink the state space, but doing so hides genuine concurrent behaviors and risks **false negatives**:
+
+| Hidden Concurrency Hazard (With Client `atomic`) | What Removing Client `atomic` Restores |
+| :--- | :--- |
+| **Suppressed TOCTOU (Check-Then-Act) races** | A `Buyer` or `Seller` can observe `AVAILABLE` (or `PAID`/`DELIVERED`), get preempted while other processes advance `ticket_state` to `RESERVED`, `PAID`, or a terminal state, and then send a stale/late command (`reserve`, `withdraw`, `deliver`, `confirm`) that `Marketplace` must reject cleanly without deadlocking. |
+| **Coupled `reserve_ok` → `cancel`** | Previously, receiving `reserve_ok` and sending `cancel` ran in the same `atomic` block, forcing immediate cancellation. Without `atomic`, arbitrary interleavings (`charge_ok` → `PAID`, `res_timeout` → `AVAILABLE`, `deliver`, `SETTLED`) can occur between `reserve_ok` and `cancel`, genuinely stress-testing post-`PAID` and stale `cancel` rejection (`FR-8`, Assumption 5). |
+| **Serialized timeout races** | `Seller` `deliver` vs `delivery_timeout` and `Buyer` `confirm` vs `confirm_timeout` now interleave freely at every step, exercising late `deliver`/`confirm` arrival after timeout firing. |
+
+### 4.2 Clear Atomicity Boundary (Clients vs. Server)
+
+* **Participants (`Seller`, `Buyer` — M2):** **No `atomic` / `d_step`**. Clients are independent distributed actors with no atomic visibility over server state.
+* **Server (`Marketplace` — M1, `PaymentService` — M3):** Server-side `atomic` / `d_step` explicitly models single-threaded request dispatch (Assumption 3) and ACID escrow ledger updates (Assumption 7), which are genuine architectural properties of the backend rather than artificial client synchronization.
+
+### 4.3 Concurrency-Safe State-Space Controls
+
+To keep `N = 2, K = 2` verifiable *without* suppressing real client concurrency, M2 relies strictly on techniques that preserve interleavings (baseline numbers documented in [`m3_ltl_and_counterexamples.md`](m3_ltl_and_counterexamples.md), Section 7):
+
+1. **Non-atomic observed-state guards + dead-local cleanup (`reply = 0; tmp_r = 0`):**
+   * `Buyer` checks `ticket_state == AVAILABLE` before attempting a reserve (modeling a user clicking Reserve after loading a page that showed `AVAILABLE`), **without** `atomic` around the send. Multiple buyers and a withdrawing seller can still race—and a preempted client can still deliver a late request into `RESERVED`/`PAID`/terminal states—while avoiding blind infinite spam.
+   * Clearing local variables (`reply = 0; tmp_r = 0`) merges equivalent states without affecting concurrency; SPIN's built-in Partial Order Reduction (POR) automatically avoids unnecessary interleavings across purely local assignments.
+   * `Buyer` restricts its `spoofed` attempt to `!spoofed && current_buyer != id && current_buyer != NO_BUYER && !is_terminal`—the window where an unauthorized request can threaten safety (`S5` in `01_naive.pml`).
+2. **Bounded single-decision flags & retry bound `K = 2`:** Each non-deterministic fault/decision (`withdraw_tried`, `deliver_decided`, `confirm_decided`, `spoofed`) fires at most once, preventing infinite retry stuttering that would break weak-fairness liveness checking (`L1`–`L5`).
+3. **Idle termination at `end_seller:` / `end_buyer:` (no `is_terminal -> break`):** Rather than adding an explicit `:: is_terminal -> break` branch, every guard in `Seller()` and `Buyer(byte id)` becomes false once the listing reaches a terminal state (`SETTLED`, `WITHDRAWN`, `REFUNDED`). All participants block cleanly at their `end_*` labels (valid end states in SPIN), avoiding $(N + 1)!$ irrelevant exit-order permutations (in the pre-refactor baseline, this alone cut `N = 2, K = 2` from **19,976,231 to 12,427,383 stored states** and `K = 1` from **298,241 to 164,029 states**).
 
 ---
 
@@ -93,20 +113,23 @@ Because `N` buyers and `Seller` share guards over global state (`ticket_state`, 
 To support the Section 4 multi-listing scalability study in [`revised_project_proposal.md`](revised_project_proposal.md), [`models/03_two_listings.pml`](../models/03_two_listings.pml) extends the hardened protocol to **`M = 2` concurrent listings** (`Seller(0)` and `Seller(1)` plus `N` buyers) sharing one `Marketplace()`, one `PaymentService()`, and one global integer escrow ledger (`B0 = N * K`):
 
 * **Cross-listing isolation:** Each reservation `r` records `charge_listing[r] = l`. `PaymentService()` verifies `charge_listing[r] == l` on `payout` and `refund` and flags any mismatch in `violation_cross_listing` (`S6`).
-* **Compact channel & helper design:** Uses compact channels (`mkt_req [4]`, `pay_req [2]`, `pay_resp [2]`, relying on asymmetric `nfull(pay_req)` back-pressure), `inline` helpers (`RES_TIMEOUT`, `DELIVERY_TIMEOUT`, `CONFIRM_TIMEOUT`, `RECORD_SETTLE_ERR`, `REPLY_BUYER`, `HANDLE_REFUND_OK`), and a single merged `Buyer` confirmation branch over listings `0` and `1`.
-* **Verified `M = 2, N = 2, K = 1` results (`spin -a -DK=1 models/03_two_listings.pml`):**
+* **Full client-side concurrency (no `atomic` in `Seller(l)` / `Buyer(id)`):** Mirroring `models/participants.pml`, `Seller(l)` and `Buyer(id)` use no `atomic` blocks. In `Buyer(id)`, per-listing branches for listing `0` and listing `1` are separated directly at the outer `do` guard so preemption between checking a listing's state and sending the command can never block on a stale inner `if`.
+* **Compact channel & helper design:** Uses compact channels (`mkt_req [4]`, `pay_req [2]`, `pay_resp [2]`, relying on asymmetric `nfull(pay_req)` back-pressure) and `inline` helpers (`RES_TIMEOUT`, `DELIVERY_TIMEOUT`, `CONFIRM_TIMEOUT`, `RECORD_SETTLE_ERR`, `REPLY_BUYER`, `HANDLE_REFUND_OK`).
+* **Pre-refactor baseline `M = 2, N = 2, K = 1` results (with client-side `atomic`, `spin -a -DK=1 models/03_two_listings.pml`):**
   * **Deadlock freedom** (`-DSAFETY -DNOCLAIM -DCOLLAPSE`): `11,580,794` stored states, `47,329,910` transitions, `204`-byte state vector, `795.2 MB`, `41.2 s`, **`0 errors`**.
   * **Safety (`S1`, `S6`, `S7`)** (`-DSAFETY -DCOLLAPSE`): `11,580,794` stored states, `47,332,778` transitions, `795.2 MB`, `43.6–50.1 s`, **`0 errors`**.
   * **Liveness (`L3`)** (`-DBITSTATE -DNFAIR=3 -a -f`): `32,723,334` stored states, `77.2 MB`, `162 s`, **`0 errors`**.
+  * *Note:* Removing client-side `atomic` strictly enlarges the explored state space by adding TOCTOU and delayed-cancel interleavings; updated post-refactor verification counts should be recorded via `scripts/run_checks.sh` (using `-DCOLLAPSE` for exhaustive `K = 1` and `-DBITSTATE` where full storage exceeds RAM).
 
 ---
 
 ## 6. M2 Acceptance Criteria Sign-Off
 
-Verified against [`temp_role_execution_plan.md`](temp_role_execution_plan.md) §4.3:
+Verified against [`temp_role_execution_plan.md`](temp_role_execution_plan.md) §4.3 (and updated after design review):
 
+* [x] **Zero client-side `atomic` / `d_step`** in `Seller()` and `Buyer(id)` (`models/participants.pml` and `models/03_two_listings.pml`), preserving full asynchronous interleavings (TOCTOU, delayed `cancel`, and timeout races).
 * [x] Every `Buyer(id)` issues at most `K = 2` `reserve` commands and sends **no** `pay` commands (`FR-6`, `FR-12`).
 * [x] Every command sent on `mkt_req` (`reserve`, `cancel`, `confirm`, `withdraw`, `deliver`) immediately consumes its exact 1-to-1 reply on `buyer_ch[id]` or `seller_ch` (`FR-3`).
 * [x] Both explicit `confirm(id, my_res)` and silent `confirm_timeout` paths are reachable in `DELIVERED` (`FR-11`).
 * [x] Both `deliver` and non-delivery (`delivery_timeout`) paths are reachable in `PAID` (`FR-10`).
-* [x] Zero busy-wait `do :: skip od` stuttering loops exist (consistent with M3's verification baseline in [`m3_ltl_and_counterexamples.md`](m3_ltl_and_counterexamples.md); ready for M4's final `run_checks.sh` gate).
+* [x] Zero busy-wait `do :: skip od` stuttering loops exist (ready for M4's final `run_checks.sh` re-verification gate).
