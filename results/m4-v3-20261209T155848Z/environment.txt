@@ -1,0 +1,77 @@
+38ad58156c36ce92b2931b4fe65acaa84d8b7008
+ M .gitignore
+ M CODE.md
+ M DIFF.md
+ M README.md
+ M docs/DIFF.md
+ M docs/PRESENTATION.md
+ M docs/cpm_team_plan.md
+ M docs/m1_architecture_and_marketplace.md
+ M docs/m2_participants_and_assumptions.md
+ M docs/m3_ltl_and_counterexamples.md
+ M docs/m4_progress_report.md
+ M docs/repository_pipeline_architecture.md
+ M docs/revised_project_proposal.md
+ M docs/scale_test_output.txt
+ M docs/temp_role_execution_plan.md
+ M models/01_naive.pml
+ M models/02_final.pml
+ M models/03_two_listings.pml
+ M models/04_no_atomic.pml
+ M models/defs.pml
+ M models/participants.pml
+ M models/participants_split.pml
+ M models/properties.pml
+ M results/01_naive_S1.trail
+ M results/01_naive_S4.trail
+ M results/01_naive_S5.trail
+ M results/01_naive_S6.trail
+ M results/01_naive_S7.trail
+ M results/m3/04_no_atomic_K1/L1.log
+ M results/m3/04_no_atomic_K1/L2.log
+ M results/m3/04_no_atomic_K1/L3.log
+ M results/m3/04_no_atomic_K1/L4.log
+ M results/m3/04_no_atomic_K1/L5.log
+ M results/m3/04_no_atomic_K1/S1.log
+ M results/m3/04_no_atomic_K1/S2.log
+ M results/m3/04_no_atomic_K1/S3.log
+ M results/m3/04_no_atomic_K1/S4.log
+ M results/m3/04_no_atomic_K1/S5.log
+ M results/m3/04_no_atomic_K1/S6.log
+ M results/m3/04_no_atomic_K1/S7.log
+ M results/m3/04_no_atomic_K1/deadlock.log
+ M results/m3/README.md
+ M results/m3/crosscheck_04_no_atomic_K1.csv
+ M results/m3/evidence.txt
+ M results/m3/split_K2/L1.log
+ M results/m3/split_K2/L2.log
+ M results/m3/split_K2/L3.log
+ M results/m3/split_K2/L4.log
+ M results/m3/split_K2/L5.log
+ M results/m3/split_K2/S1.log
+ M results/m3/split_K2/S2.log
+ M results/m3/split_K2/S3.log
+ M results/m3/split_K2/S4.log
+ M results/m3/split_K2/S5.log
+ M results/m3/split_K2/S6.log
+ M results/m3/split_K2/S7.log
+ M results/m3/split_K2/deadlock.log
+ M scripts/m3_evidence.sh
+ M scripts/run_checks.sh
+ M scripts/run_checks_final.sh
+?? "Ticket Reservation System Report - M4 Draft.docx"
+?? "Ticket Reservation System Report.docx"
+?? "Ticket Reservation System Report.pdf"
+?? docs/m4_verification_runbook.md
+?? results/m4-v3-20261209T155848Z/
+?? results/m4-validation/
+Spin Version 6.5.2 -- 6 December 2019
+gcc (Debian 16.2.0-1) 16.2.0
+Copyright (C) 2026 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Linux ASUS 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 GNU/Linux
+               total        used        free      shared  buff/cache   available
+Mem:           7.8Gi       653Mi       6.4Gi       6.1Mi       972Mi       7.1Gi
+Swap:          2.0Gi          0B       2.0Gi

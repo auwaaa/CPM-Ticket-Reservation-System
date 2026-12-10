@@ -1,0 +1,35 @@
+warning: never claim + accept labels requires -a flag to fully verify
+pan: ltl formula S6
+pan:1: assertion violated  !( !(( !(violation_dup_settlement)&&(seller_bal<=1)))) (at depth 166)
+pan: wrote 01_naive.pml.trail
+
+(Spin Version 6.5.2 -- 6 December 2019)
+Warning: Search not completed
+	+ Partial Order Reduction
+	+ Compression
+
+Full statespace search for:
+	never claim         	+ (S6)
+	assertion violations	+ (if within scope of claim)
+	cycle checks       	- (disabled by -DSAFETY)
+	invalid end states	- (disabled by never claim)
+
+State-vector 172 byte, depth reached 166, errors: 1
+       60 states, stored
+       20 states, matched
+       80 transitions (= stored+matched)
+      196 atomic steps
+hash conflicts:         0 (resolved)
+
+Stats on memory usage (in Megabytes):
+    0.011	equivalent memory usage for states (stored*(State-vector + overhead))
+    0.239	actual memory usage for states
+  128.000	memory used for hash table (-w24)
+   53.406	memory used for DFS stack (-m1000000)
+  181.601	total actual memory usage
+
+
+nr of templates: [ 0:globals 1:chans 2:procs ]
+collapse counts: [ 0:60 2:1 3:5 4:16 5:4 6:2 12:1 ]
+
+pan: elapsed time 0 seconds

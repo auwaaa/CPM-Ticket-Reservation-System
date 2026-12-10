@@ -1,0 +1,190 @@
+Depth=     252 States=    1e+06 Transitions= 4.32e+06 Memory=    77.231	t=      1.8 R=   6e+05
+Depth=     252 States=    2e+06 Transitions= 8.73e+06 Memory=    77.231	t=     3.48 R=   6e+05
+Depth=     252 States=    3e+06 Transitions= 1.32e+07 Memory=    77.231	t=     5.11 R=   6e+05
+Depth=     252 States=    4e+06 Transitions= 1.76e+07 Memory=    77.231	t=     6.86 R=   6e+05
+Depth=     252 States=    5e+06 Transitions= 2.26e+07 Memory=    77.231	t=     8.71 R=   6e+05
+Depth=     252 States=    6e+06 Transitions= 2.78e+07 Memory=    77.231	t=     10.6 R=   6e+05
+Depth=     252 States=    7e+06 Transitions= 3.27e+07 Memory=    77.231	t=     12.4 R=   6e+05
+Depth=     252 States=    8e+06 Transitions=  3.7e+07 Memory=    77.231	t=     13.9 R=   6e+05
+Depth=     252 States=    9e+06 Transitions= 4.13e+07 Memory=    77.231	t=     15.5 R=   6e+05
+Depth=     252 States=    1e+07 Transitions= 4.56e+07 Memory=    77.231	t=     17.1 R=   6e+05
+Depth=     252 States=  1.1e+07 Transitions= 4.99e+07 Memory=    77.231	t=     18.8 R=   6e+05
+Depth=     252 States=  1.2e+07 Transitions= 5.44e+07 Memory=    77.231	t=     20.4 R=   6e+05
+Depth=     252 States=  1.3e+07 Transitions= 5.88e+07 Memory=    77.231	t=     22.1 R=   6e+05
+Depth=     252 States=  1.4e+07 Transitions= 6.33e+07 Memory=    77.231	t=     23.7 R=   6e+05
+Depth=     252 States=  1.5e+07 Transitions= 6.84e+07 Memory=    77.231	t=     25.6 R=   6e+05
+Depth=     252 States=  1.6e+07 Transitions= 7.35e+07 Memory=    77.231	t=     27.4 R=   6e+05
+Depth=     252 States=  1.7e+07 Transitions= 7.87e+07 Memory=    77.231	t=     29.2 R=   6e+05
+Depth=     282 States=  1.8e+07 Transitions= 8.34e+07 Memory=    77.231	t=       31 R=   6e+05
+Depth=     282 States=  1.9e+07 Transitions= 8.78e+07 Memory=    77.231	t=     32.7 R=   6e+05
+Depth=     282 States=    2e+07 Transitions=  9.2e+07 Memory=    77.231	t=     34.2 R=   6e+05
+Depth=     282 States=  2.1e+07 Transitions= 9.63e+07 Memory=    77.231	t=     35.8 R=   6e+05
+Depth=     282 States=  2.2e+07 Transitions= 1.01e+08 Memory=    77.231	t=     37.5 R=   6e+05
+Depth=     282 States=  2.3e+07 Transitions= 1.06e+08 Memory=    77.231	t=     39.3 R=   6e+05
+Depth=     282 States=  2.4e+07 Transitions= 1.11e+08 Memory=    77.231	t=     41.1 R=   6e+05
+Depth=     282 States=  2.5e+07 Transitions= 1.16e+08 Memory=    77.231	t=     42.8 R=   6e+05
+Depth=     282 States=  2.6e+07 Transitions=  1.2e+08 Memory=    77.231	t=     44.4 R=   6e+05
+Depth=     282 States=  2.7e+07 Transitions= 1.24e+08 Memory=    77.231	t=       46 R=   6e+05
+Depth=     282 States=  2.8e+07 Transitions= 1.28e+08 Memory=    77.231	t=     47.6 R=   6e+05
+Depth=     282 States=  2.9e+07 Transitions= 1.32e+08 Memory=    77.231	t=     49.2 R=   6e+05
+Depth=     282 States=    3e+07 Transitions= 1.37e+08 Memory=    77.231	t=     50.9 R=   6e+05
+Depth=     282 States=  3.1e+07 Transitions= 1.41e+08 Memory=    77.231	t=     52.5 R=   6e+05
+Depth=     282 States=  3.2e+07 Transitions= 1.46e+08 Memory=    77.231	t=     54.2 R=   6e+05
+Depth=     282 States=  3.3e+07 Transitions= 1.51e+08 Memory=    77.231	t=     56.1 R=   6e+05
+Depth=     282 States=  3.4e+07 Transitions= 1.55e+08 Memory=    77.231	t=       58 R=   6e+05
+Depth=     282 States=  3.5e+07 Transitions=  1.6e+08 Memory=    77.231	t=     59.7 R=   6e+05
+Depth=     282 States=  3.6e+07 Transitions= 1.65e+08 Memory=    77.231	t=     61.4 R=   6e+05
+Depth=     282 States=  3.7e+07 Transitions= 1.69e+08 Memory=    77.231	t=       63 R=   6e+05
+Depth=     282 States=  3.8e+07 Transitions= 1.73e+08 Memory=    77.231	t=     64.7 R=   6e+05
+Depth=     282 States=  3.9e+07 Transitions= 1.78e+08 Memory=    77.231	t=     66.3 R=   6e+05
+Depth=     282 States=    4e+07 Transitions= 1.82e+08 Memory=    77.231	t=     67.9 R=   6e+05
+Depth=     282 States=  4.1e+07 Transitions= 1.86e+08 Memory=    77.231	t=     69.7 R=   6e+05
+Depth=     282 States=  4.2e+07 Transitions= 1.91e+08 Memory=    77.231	t=     71.5 R=   6e+05
+Depth=     282 States=  4.3e+07 Transitions= 1.96e+08 Memory=    77.231	t=     73.5 R=   6e+05
+Depth=     282 States=  4.4e+07 Transitions= 2.01e+08 Memory=    77.231	t=     75.5 R=   6e+05
+Depth=     282 States=  4.5e+07 Transitions= 2.06e+08 Memory=    77.231	t=     77.3 R=   6e+05
+Depth=     282 States=  4.6e+07 Transitions=  2.1e+08 Memory=    77.231	t=     79.1 R=   6e+05
+Depth=     282 States=  4.7e+07 Transitions= 2.15e+08 Memory=    77.231	t=     80.8 R=   6e+05
+Depth=     282 States=  4.8e+07 Transitions= 2.19e+08 Memory=    77.231	t=     82.8 R=   6e+05
+Depth=     282 States=  4.9e+07 Transitions= 2.24e+08 Memory=    77.231	t=     84.8 R=   6e+05
+Depth=     282 States=    5e+07 Transitions= 2.28e+08 Memory=    77.231	t=     86.8 R=   6e+05
+Depth=     282 States=  5.1e+07 Transitions= 2.33e+08 Memory=    77.231	t=     89.1 R=   6e+05
+Depth=     282 States=  5.2e+07 Transitions= 2.37e+08 Memory=    77.231	t=     92.1 R=   6e+05
+Depth=     282 States=  5.3e+07 Transitions= 2.41e+08 Memory=    77.231	t=     94.2 R=   6e+05
+Depth=     282 States=  5.4e+07 Transitions= 2.46e+08 Memory=    77.231	t=     96.9 R=   6e+05
+Depth=     282 States=  5.5e+07 Transitions=  2.5e+08 Memory=    77.231	t=     99.3 R=   6e+05
+Depth=     282 States=  5.6e+07 Transitions= 2.55e+08 Memory=    77.231	t=      101 R=   6e+05
+Depth=     282 States=  5.7e+07 Transitions= 2.59e+08 Memory=    77.231	t=      103 R=   6e+05
+Depth=     282 States=  5.8e+07 Transitions= 2.64e+08 Memory=    77.231	t=      105 R=   6e+05
+Depth=     282 States=  5.9e+07 Transitions= 2.68e+08 Memory=    77.231	t=      107 R=   6e+05
+Depth=     282 States=    6e+07 Transitions= 2.72e+08 Memory=    77.231	t=      109 R=   6e+05
+Depth=     282 States=  6.1e+07 Transitions= 2.76e+08 Memory=    77.231	t=      111 R=   6e+05
+Depth=     282 States=  6.2e+07 Transitions= 2.81e+08 Memory=    77.231	t=      113 R=   6e+05
+Depth=     282 States=  6.3e+07 Transitions= 2.85e+08 Memory=    77.231	t=      114 R=   6e+05
+Depth=     282 States=  6.4e+07 Transitions= 2.89e+08 Memory=    77.231	t=      116 R=   6e+05
+Depth=     282 States=  6.5e+07 Transitions= 2.93e+08 Memory=    77.231	t=      118 R=   5e+05
+Depth=     283 States=  6.6e+07 Transitions= 2.98e+08 Memory=    77.231	t=      120 R=   5e+05
+Depth=     300 States=  6.7e+07 Transitions= 3.02e+08 Memory=    77.231	t=      122 R=   5e+05
+
+(Spin Version 6.5.2 -- 6 December 2019)
+	+ Partial Order Reduction
+
+Bit statespace search for:
+	never claim         	- (not selected)
+	assertion violations	+
+	cycle checks       	- (disabled by -DSAFETY)
+	invalid end states	+
+
+State-vector 196 byte, depth reached 300, errors: 0
+ 67368181 states, stored
+2.3603351e+08 states, matched
+3.0340169e+08 transitions (= stored+matched)
+5.3238158e+08 atomic steps
+
+hash factor: 1.9923 (best if > 100.)
+
+bits set per state: 3 (-k3)
+
+Stats on memory usage (in Megabytes):
+13877.418	equivalent memory usage for states (stored*(State-vector + overhead))
+   16.000	memory used for hash array (-w27)
+    7.629	memory used for bit stack
+   53.406	memory used for DFS stack (-m1000000)
+   77.231	total actual memory usage
+
+
+unreached in proctype Marketplace
+	defs.pml:189, state 21, "(1)"
+	02_final.pml:189, state 51, "(1)"
+	02_final.pml:189, state 80, "(1)"
+	02_final.pml:117, state 87, "(1)"
+	02_final.pml:161, state 141, "(1)"
+	02_final.pml:200, state 178, "(1)"
+	02_final.pml:217, state 215, "-end-"
+	(7 of 215 states)
+unreached in proctype Seller
+	participants.pml:54, state 19, "-end-"
+	(1 of 19 states)
+unreached in proctype Buyer
+	participants.pml:105, state 43, "-end-"
+	(1 of 43 states)
+unreached in proctype PaymentService
+	02_final.pml:265, state 5, "pay_resp!5,b,r"
+	02_final.pml:293, state 30, "violation_dup_settlement = 1"
+	02_final.pml:307, state 42, "violation_dup_settlement = 1"
+	02_final.pml:311, state 46, "assert(0)"
+	02_final.pml:316, state 56, "-end-"
+	(5 of 56 states)
+unreached in init
+	(0 of 13 states)
+unreached in claim S1
+	_spin_nvr.tmp:3, state 6, "(!((((sale_count<=1)&&(!(((((ticket_state==5)||(ticket_state==4))||(ticket_state==3))||(ticket_state==1)))||(ever_paid&&(sale_count==1))))&&(!(ever_paid)||((((current_buyer==sale_buyer)&&(current_res_id==sale_res_id))&&(sale_buyer!=255))&&(sale_res_id!=0))))))"
+	_spin_nvr.tmp:3, state 6, "(1)"
+	_spin_nvr.tmp:8, state 10, "-end-"
+	(2 of 10 states)
+unreached in claim S2
+	_spin_nvr.tmp:12, state 6, "(!(((!(violation_mutex_reserve)&&!(violation_bad_cancel))&&(!((ticket_state==6))||((current_buyer!=255)&&(current_res_id!=0))))))"
+	_spin_nvr.tmp:12, state 6, "(1)"
+	_spin_nvr.tmp:17, state 10, "-end-"
+	(2 of 10 states)
+unreached in claim S3
+	_spin_nvr.tmp:21, state 8, "((!(!(violation_bad_withdraw))||((!(!((ticket_state==2)))&&!(((((!(ever_paid)&&!(ever_delivered))&&(current_buyer==255))&&(current_res_id==0))&&(seller_bal==0))))||(!(!((ticket_state==2)))&&!((ticket_state==2))))))"
+	_spin_nvr.tmp:21, state 8, "(!(!((ticket_state==2))))"
+	_spin_nvr.tmp:21, state 8, "(1)"
+	_spin_nvr.tmp:27, state 16, "(!((ticket_state==2)))"
+	_spin_nvr.tmp:27, state 16, "(1)"
+	_spin_nvr.tmp:32, state 20, "-end-"
+	(3 of 20 states)
+unreached in claim S4
+	_spin_nvr.tmp:36, state 6, "(!((!(violation_stale_accept)&&(!((payout_res!=0))||(payout_res==sale_res_id)))))"
+	_spin_nvr.tmp:36, state 6, "(1)"
+	_spin_nvr.tmp:41, state 10, "-end-"
+	(2 of 10 states)
+unreached in claim S5
+	_spin_nvr.tmp:45, state 6, "(!((!(violation_bad_confirm)&&(!((seller_bal>0))||((ever_delivered&&deliveryConfirmed)&&(ticket_state==3))))))"
+	_spin_nvr.tmp:45, state 6, "(1)"
+	_spin_nvr.tmp:50, state 10, "-end-"
+	(2 of 10 states)
+unreached in claim S6
+	_spin_nvr.tmp:54, state 6, "(!((!(violation_dup_settlement)&&(seller_bal<=1))))"
+	_spin_nvr.tmp:54, state 6, "(1)"
+	_spin_nvr.tmp:59, state 10, "-end-"
+	(2 of 10 states)
+unreached in claim S7
+	_spin_nvr.tmp:63, state 6, "(!((((((((((balance[0]+balance[1])+balance[2])+escrow)+seller_bal)==(3*2))&&(((balance[0]>=0)&&(balance[1]>=0))&&(balance[2]>=0)))&&(((balance[0]<=2)&&(balance[1]<=2))&&(balance[2]<=2)))&&(escrow>=0))&&(seller_bal>=0))))"
+	_spin_nvr.tmp:63, state 6, "(1)"
+	_spin_nvr.tmp:68, state 10, "-end-"
+	(2 of 10 states)
+unreached in claim L1
+	_spin_nvr.tmp:72, state 5, "((!(!((ticket_state==6)))&&!(((ticket_state==7)||(ticket_state==5)))))"
+	_spin_nvr.tmp:72, state 5, "(1)"
+	_spin_nvr.tmp:77, state 10, "(!(((ticket_state==7)||(ticket_state==5))))"
+	_spin_nvr.tmp:79, state 13, "-end-"
+	(3 of 13 states)
+unreached in claim L2
+	_spin_nvr.tmp:83, state 5, "((!(!((ticket_state==5)))&&!((ever_delivered||((ticket_state==1)&&(charge_status[sale_res_id]==3))))))"
+	_spin_nvr.tmp:83, state 5, "(1)"
+	_spin_nvr.tmp:88, state 10, "(!((ever_delivered||((ticket_state==1)&&(charge_status[sale_res_id]==3)))))"
+	_spin_nvr.tmp:90, state 13, "-end-"
+	(3 of 13 states)
+unreached in claim L3
+	_spin_nvr.tmp:94, state 5, "((!(!((escrow>0)))&&!((escrow==0))))"
+	_spin_nvr.tmp:94, state 5, "(1)"
+	_spin_nvr.tmp:99, state 10, "(!((escrow==0)))"
+	_spin_nvr.tmp:101, state 13, "-end-"
+	(3 of 13 states)
+unreached in claim L4
+	_spin_nvr.tmp:105, state 5, "((!(!(((stale_refund_pending>0)||((((ticket_state==3)||(ticket_state==2))||(ticket_state==1))&&(escrow>0)))))&&!(((stale_refund_pending==0)&&(escrow==0)))))"
+	_spin_nvr.tmp:105, state 5, "(1)"
+	_spin_nvr.tmp:110, state 10, "(!(((stale_refund_pending==0)&&(escrow==0))))"
+	_spin_nvr.tmp:112, state 13, "-end-"
+	(3 of 13 states)
+unreached in claim L5
+	_spin_nvr.tmp:116, state 5, "((!(!((ticket_state==5)))&&!(((((ticket_state==3)&&(seller_bal==1))&&(charge_status[sale_res_id]==2))||((ticket_state==1)&&(charge_status[sale_res_id]==3))))))"
+	_spin_nvr.tmp:116, state 5, "(1)"
+	_spin_nvr.tmp:121, state 10, "(!(((((ticket_state==3)&&(seller_bal==1))&&(charge_status[sale_res_id]==2))||((ticket_state==1)&&(charge_status[sale_res_id]==3)))))"
+	_spin_nvr.tmp:123, state 13, "-end-"
+	(3 of 13 states)
+
+pan: elapsed time 123 seconds
+pan: rate 549226.98 states/second

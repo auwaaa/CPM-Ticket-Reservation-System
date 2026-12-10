@@ -1,0 +1,61 @@
+warning: never claim + accept labels requires -a flag to fully verify
+pan: ltl formula S4
+
+(Spin Version 6.5.2 -- 6 December 2019)
+	+ Partial Order Reduction
+	+ Compression
+
+Full statespace search for:
+	never claim         	+ (S4)
+	assertion violations	+ (if within scope of claim)
+	cycle checks       	- (disabled by -DSAFETY)
+	invalid end states	- (disabled by never claim)
+
+State-vector 172 byte, depth reached 172, errors: 0
+   164029 states, stored
+   436255 states, matched
+   600284 transitions (= stored+matched)
+  1127504 atomic steps
+hash conflicts:      2700 (resolved)
+
+Stats on memory usage (in Megabytes):
+   31.286	equivalent memory usage for states (stored*(State-vector + overhead))
+   10.004	actual memory usage for states (compression: 31.98%)
+         	state-vector as stored = 36 byte + 28 byte overhead
+  128.000	memory used for hash table (-w24)
+   53.406	memory used for DFS stack (-m1000000)
+  191.367	total actual memory usage
+
+
+nr of templates: [ 0:globals 1:chans 2:procs ]
+collapse counts: [ 0:28220 2:2 3:7 4:50 5:1 6:2 10:1 ]
+unreached in proctype Marketplace
+	defs.pml:189, state 21, "(1)"
+	02_final.pml:189, state 51, "(1)"
+	02_final.pml:189, state 80, "(1)"
+	02_final.pml:117, state 87, "(1)"
+	02_final.pml:161, state 141, "(1)"
+	02_final.pml:200, state 178, "(1)"
+	02_final.pml:217, state 215, "-end-"
+	(7 of 215 states)
+unreached in proctype Seller
+	participants.pml:54, state 19, "-end-"
+	(1 of 19 states)
+unreached in proctype Buyer
+	participants.pml:105, state 43, "-end-"
+	(1 of 43 states)
+unreached in proctype PaymentService
+	02_final.pml:265, state 5, "pay_resp!5,b,r"
+	02_final.pml:293, state 30, "violation_dup_settlement = 1"
+	02_final.pml:307, state 42, "violation_dup_settlement = 1"
+	02_final.pml:311, state 46, "assert(0)"
+	02_final.pml:316, state 56, "-end-"
+	(5 of 56 states)
+unreached in init
+	(0 of 13 states)
+unreached in claim S4
+	_spin_nvr.tmp:41, state 10, "-end-"
+	(1 of 10 states)
+
+pan: elapsed time 0.34 seconds
+pan: rate 482438.24 states/second

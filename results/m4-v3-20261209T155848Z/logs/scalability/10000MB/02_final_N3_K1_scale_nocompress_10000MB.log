@@ -1,0 +1,163 @@
+Depth=     181 States=    1e+06 Transitions= 4.25e+06 Memory=   341.953	t=     1.79 R=   6e+05
+Depth=     181 States=    2e+06 Transitions= 8.52e+06 Memory=   502.304	t=     3.62 R=   6e+05
+Depth=     189 States=    3e+06 Transitions= 1.28e+07 Memory=   662.656	t=     5.46 R=   5e+05
+Depth=     189 States=    4e+06 Transitions= 1.72e+07 Memory=   823.007	t=      7.4 R=   5e+05
+Depth=     189 States=    5e+06 Transitions= 2.16e+07 Memory=   983.359	t=     9.37 R=   5e+05
+Depth=     189 States=    6e+06 Transitions= 2.59e+07 Memory=  1143.711	t=     11.4 R=   5e+05
+Depth=     189 States=    7e+06 Transitions= 3.02e+07 Memory=  1304.062	t=     13.4 R=   5e+05
+Depth=     189 States=    8e+06 Transitions= 3.46e+07 Memory=  1464.414	t=     15.4 R=   5e+05
+Depth=     189 States=    9e+06 Transitions=  3.9e+07 Memory=  1624.765	t=     17.8 R=   5e+05
+Depth=     189 States=    1e+07 Transitions= 4.36e+07 Memory=  1785.117	t=     20.4 R=   5e+05
+Depth=     189 States=  1.1e+07 Transitions= 4.83e+07 Memory=  1945.468	t=     23.1 R=   5e+05
+Depth=     189 States=  1.2e+07 Transitions= 5.29e+07 Memory=  2105.820	t=     25.6 R=   5e+05
+Depth=     189 States=  1.3e+07 Transitions= 5.75e+07 Memory=  2266.172	t=     28.1 R=   5e+05
+Depth=     189 States=  1.4e+07 Transitions=  6.2e+07 Memory=  2426.523	t=     30.5 R=   5e+05
+Depth=     189 States=  1.5e+07 Transitions= 6.63e+07 Memory=  2586.875	t=     32.8 R=   5e+05
+Depth=     189 States=  1.6e+07 Transitions= 7.05e+07 Memory=  2747.226	t=     35.2 R=   5e+05
+Depth=     189 States=  1.7e+07 Transitions= 7.49e+07 Memory=  2907.578	t=     37.7 R=   5e+05
+Depth=     189 States=  1.8e+07 Transitions= 7.92e+07 Memory=  3067.929	t=     40.3 R=   4e+05
+Depth=     189 States=  1.9e+07 Transitions= 8.36e+07 Memory=  3228.281	t=     42.8 R=   4e+05
+Depth=     189 States=    2e+07 Transitions= 8.79e+07 Memory=  3388.632	t=     45.6 R=   4e+05
+Depth=     189 States=  2.1e+07 Transitions= 9.23e+07 Memory=  3548.984	t=     48.3 R=   4e+05
+Depth=     189 States=  2.2e+07 Transitions= 9.66e+07 Memory=  3709.336	t=     51.1 R=   4e+05
+Depth=     189 States=  2.3e+07 Transitions= 1.01e+08 Memory=  3869.687	t=     53.9 R=   4e+05
+Depth=     189 States=  2.4e+07 Transitions= 1.06e+08 Memory=  4030.039	t=       57 R=   4e+05
+Depth=     189 States=  2.5e+07 Transitions=  1.1e+08 Memory=  4190.390	t=     60.4 R=   4e+05
+Depth=     189 States=  2.6e+07 Transitions= 1.15e+08 Memory=  4350.840	t=     63.8 R=   4e+05
+Depth=     189 States=  2.7e+07 Transitions=  1.2e+08 Memory=  4511.191	t=       67 R=   4e+05
+Depth=     189 States=  2.8e+07 Transitions= 1.24e+08 Memory=  4671.543	t=     69.8 R=   4e+05
+Depth=     189 States=  2.9e+07 Transitions= 1.28e+08 Memory=  4831.894	t=     72.8 R=   4e+05
+Depth=     189 States=    3e+07 Transitions= 1.33e+08 Memory=  4992.246	t=     76.3 R=   4e+05
+Depth=     189 States=  3.1e+07 Transitions= 1.37e+08 Memory=  5152.597	t=     79.8 R=   4e+05
+Depth=     189 States=  3.2e+07 Transitions= 1.41e+08 Memory=  5312.949	t=     83.2 R=   4e+05
+Depth=     189 States=  3.3e+07 Transitions= 1.46e+08 Memory=  5473.300	t=     86.5 R=   4e+05
+Depth=     189 States=  3.4e+07 Transitions=  1.5e+08 Memory=  5633.652	t=     92.2 R=   4e+05
+pan: resizing hashtable to -w26..  done
+Depth=     189 States=  3.5e+07 Transitions= 1.54e+08 Memory=  6290.086	t=      102 R=   3e+05
+Depth=     189 States=  3.6e+07 Transitions= 1.59e+08 Memory=  6450.437	t=      104 R=   3e+05
+Depth=     189 States=  3.7e+07 Transitions= 1.63e+08 Memory=  6610.789	t=      107 R=   3e+05
+Depth=     189 States=  3.8e+07 Transitions= 1.68e+08 Memory=  6771.140	t=      110 R=   3e+05
+Depth=     189 States=  3.9e+07 Transitions= 1.73e+08 Memory=  6931.492	t=      113 R=   3e+05
+Depth=     189 States=    4e+07 Transitions= 1.77e+08 Memory=  7091.843	t=      116 R=   3e+05
+
+(Spin Version 6.5.2 -- 6 December 2019)
+	+ Partial Order Reduction
+
+Full statespace search for:
+	never claim         	- (not selected)
+	assertion violations	+
+	cycle checks       	- (disabled by -DSAFETY)
+	invalid end states	+
+
+State-vector 188 byte, depth reached 189, errors: 0
+ 40377480 states, stored
+1.3864141e+08 states, matched
+1.7901889e+08 transitions (= stored+matched)
+3.2619105e+08 atomic steps
+hash conflicts:  73415212 (resolved)
+
+Stats on memory usage (in Megabytes):
+ 8317.505	equivalent memory usage for states (stored*(State-vector + overhead))
+ 6592.643	actual memory usage for states (compression: 79.26%)
+         	state-vector as stored = 143 byte + 28 byte overhead
+  512.000	memory used for hash table (-w26)
+   53.406	memory used for DFS stack (-m1000000)
+    5.663	memory lost to fragmentation
+ 7152.390	total actual memory usage
+
+
+unreached in proctype Marketplace
+	defs.pml:189, state 21, "(1)"
+	02_final.pml:189, state 51, "(1)"
+	02_final.pml:189, state 80, "(1)"
+	02_final.pml:117, state 87, "(1)"
+	02_final.pml:161, state 141, "(1)"
+	02_final.pml:200, state 178, "(1)"
+	02_final.pml:217, state 215, "-end-"
+	(7 of 215 states)
+unreached in proctype Seller
+	participants.pml:54, state 19, "-end-"
+	(1 of 19 states)
+unreached in proctype Buyer
+	participants.pml:105, state 43, "-end-"
+	(1 of 43 states)
+unreached in proctype PaymentService
+	02_final.pml:265, state 5, "pay_resp!5,b,r"
+	02_final.pml:293, state 30, "violation_dup_settlement = 1"
+	02_final.pml:307, state 42, "violation_dup_settlement = 1"
+	02_final.pml:311, state 46, "assert(0)"
+	02_final.pml:316, state 56, "-end-"
+	(5 of 56 states)
+unreached in init
+	(0 of 13 states)
+unreached in claim S1
+	_spin_nvr.tmp:3, state 6, "(!((((sale_count<=1)&&(!(((((ticket_state==5)||(ticket_state==4))||(ticket_state==3))||(ticket_state==1)))||(ever_paid&&(sale_count==1))))&&(!(ever_paid)||((((current_buyer==sale_buyer)&&(current_res_id==sale_res_id))&&(sale_buyer!=255))&&(sale_res_id!=0))))))"
+	_spin_nvr.tmp:3, state 6, "(1)"
+	_spin_nvr.tmp:8, state 10, "-end-"
+	(2 of 10 states)
+unreached in claim S2
+	_spin_nvr.tmp:12, state 6, "(!(((!(violation_mutex_reserve)&&!(violation_bad_cancel))&&(!((ticket_state==6))||((current_buyer!=255)&&(current_res_id!=0))))))"
+	_spin_nvr.tmp:12, state 6, "(1)"
+	_spin_nvr.tmp:17, state 10, "-end-"
+	(2 of 10 states)
+unreached in claim S3
+	_spin_nvr.tmp:21, state 8, "((!(!(violation_bad_withdraw))||((!(!((ticket_state==2)))&&!(((((!(ever_paid)&&!(ever_delivered))&&(current_buyer==255))&&(current_res_id==0))&&(seller_bal==0))))||(!(!((ticket_state==2)))&&!((ticket_state==2))))))"
+	_spin_nvr.tmp:21, state 8, "(!(!((ticket_state==2))))"
+	_spin_nvr.tmp:21, state 8, "(1)"
+	_spin_nvr.tmp:27, state 16, "(!((ticket_state==2)))"
+	_spin_nvr.tmp:27, state 16, "(1)"
+	_spin_nvr.tmp:32, state 20, "-end-"
+	(3 of 20 states)
+unreached in claim S4
+	_spin_nvr.tmp:36, state 6, "(!((!(violation_stale_accept)&&(!((payout_res!=0))||(payout_res==sale_res_id)))))"
+	_spin_nvr.tmp:36, state 6, "(1)"
+	_spin_nvr.tmp:41, state 10, "-end-"
+	(2 of 10 states)
+unreached in claim S5
+	_spin_nvr.tmp:45, state 6, "(!((!(violation_bad_confirm)&&(!((seller_bal>0))||((ever_delivered&&deliveryConfirmed)&&(ticket_state==3))))))"
+	_spin_nvr.tmp:45, state 6, "(1)"
+	_spin_nvr.tmp:50, state 10, "-end-"
+	(2 of 10 states)
+unreached in claim S6
+	_spin_nvr.tmp:54, state 6, "(!((!(violation_dup_settlement)&&(seller_bal<=1))))"
+	_spin_nvr.tmp:54, state 6, "(1)"
+	_spin_nvr.tmp:59, state 10, "-end-"
+	(2 of 10 states)
+unreached in claim S7
+	_spin_nvr.tmp:63, state 6, "(!((((((((((balance[0]+balance[1])+balance[2])+escrow)+seller_bal)==(3*1))&&(((balance[0]>=0)&&(balance[1]>=0))&&(balance[2]>=0)))&&(((balance[0]<=1)&&(balance[1]<=1))&&(balance[2]<=1)))&&(escrow>=0))&&(seller_bal>=0))))"
+	_spin_nvr.tmp:63, state 6, "(1)"
+	_spin_nvr.tmp:68, state 10, "-end-"
+	(2 of 10 states)
+unreached in claim L1
+	_spin_nvr.tmp:72, state 5, "((!(!((ticket_state==6)))&&!(((ticket_state==7)||(ticket_state==5)))))"
+	_spin_nvr.tmp:72, state 5, "(1)"
+	_spin_nvr.tmp:77, state 10, "(!(((ticket_state==7)||(ticket_state==5))))"
+	_spin_nvr.tmp:79, state 13, "-end-"
+	(3 of 13 states)
+unreached in claim L2
+	_spin_nvr.tmp:83, state 5, "((!(!((ticket_state==5)))&&!((ever_delivered||((ticket_state==1)&&(charge_status[sale_res_id]==3))))))"
+	_spin_nvr.tmp:83, state 5, "(1)"
+	_spin_nvr.tmp:88, state 10, "(!((ever_delivered||((ticket_state==1)&&(charge_status[sale_res_id]==3)))))"
+	_spin_nvr.tmp:90, state 13, "-end-"
+	(3 of 13 states)
+unreached in claim L3
+	_spin_nvr.tmp:94, state 5, "((!(!((escrow>0)))&&!((escrow==0))))"
+	_spin_nvr.tmp:94, state 5, "(1)"
+	_spin_nvr.tmp:99, state 10, "(!((escrow==0)))"
+	_spin_nvr.tmp:101, state 13, "-end-"
+	(3 of 13 states)
+unreached in claim L4
+	_spin_nvr.tmp:105, state 5, "((!(!(((stale_refund_pending>0)||((((ticket_state==3)||(ticket_state==2))||(ticket_state==1))&&(escrow>0)))))&&!(((stale_refund_pending==0)&&(escrow==0)))))"
+	_spin_nvr.tmp:105, state 5, "(1)"
+	_spin_nvr.tmp:110, state 10, "(!(((stale_refund_pending==0)&&(escrow==0))))"
+	_spin_nvr.tmp:112, state 13, "-end-"
+	(3 of 13 states)
+unreached in claim L5
+	_spin_nvr.tmp:116, state 5, "((!(!((ticket_state==5)))&&!(((((ticket_state==3)&&(seller_bal==1))&&(charge_status[sale_res_id]==2))||((ticket_state==1)&&(charge_status[sale_res_id]==3))))))"
+	_spin_nvr.tmp:116, state 5, "(1)"
+	_spin_nvr.tmp:121, state 10, "(!(((((ticket_state==3)&&(seller_bal==1))&&(charge_status[sale_res_id]==2))||((ticket_state==1)&&(charge_status[sale_res_id]==3)))))"
+	_spin_nvr.tmp:123, state 13, "-end-"
+	(3 of 13 states)
+
+pan: elapsed time 117 seconds
+pan: rate 343901.54 states/second

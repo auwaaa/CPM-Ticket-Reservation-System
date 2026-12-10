@@ -1,0 +1,61 @@
+pan: ltl formula L3
+Depth=     172 States=    1e+06 Transitions=  3.6e+06 Memory=   198.593	t=     1.96 R=   5e+05
+
+(Spin Version 6.5.2 -- 6 December 2019)
+	+ Partial Order Reduction
+	+ Compression
+
+Full statespace search for:
+	never claim         	+ (L3)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness enabled)
+	invalid end states	- (disabled by never claim)
+
+State-vector 180 byte, depth reached 172, errors: 0
+   279127 states, stored (1.0201e+06 visited)
+  2650765 states, matched
+  3670865 transitions (= visited+matched)
+  7241093 atomic steps
+hash conflicts:     15223 (resolved)
+
+Stats on memory usage (in Megabytes):
+   57.498	equivalent memory usage for states (stored*(State-vector + overhead))
+   17.722	actual memory usage for states (compression: 30.82%)
+         	state-vector as stored = 31 byte + 36 byte overhead
+  128.000	memory used for hash table (-w24)
+   53.406	memory used for DFS stack (-m1000000)
+  199.082	total actual memory usage
+
+
+nr of templates: [ 0:globals 1:chans 2:procs ]
+collapse counts: [ 0:28220 2:2 3:7 4:50 5:1 6:2 16:2 ]
+unreached in proctype Marketplace
+	defs.pml:189, state 21, "(1)"
+	02_final.pml:189, state 51, "(1)"
+	02_final.pml:189, state 80, "(1)"
+	02_final.pml:117, state 87, "(1)"
+	02_final.pml:161, state 141, "(1)"
+	02_final.pml:200, state 178, "(1)"
+	02_final.pml:217, state 215, "-end-"
+	(7 of 215 states)
+unreached in proctype Seller
+	participants.pml:54, state 19, "-end-"
+	(1 of 19 states)
+unreached in proctype Buyer
+	participants.pml:105, state 43, "-end-"
+	(1 of 43 states)
+unreached in proctype PaymentService
+	02_final.pml:265, state 5, "pay_resp!5,b,r"
+	02_final.pml:293, state 30, "violation_dup_settlement = 1"
+	02_final.pml:307, state 42, "violation_dup_settlement = 1"
+	02_final.pml:311, state 46, "assert(0)"
+	02_final.pml:316, state 56, "-end-"
+	(5 of 56 states)
+unreached in init
+	(0 of 13 states)
+unreached in claim L3
+	_spin_nvr.tmp:101, state 13, "-end-"
+	(1 of 13 states)
+
+pan: elapsed time 2.03 seconds
+pan: rate 502512.32 states/second

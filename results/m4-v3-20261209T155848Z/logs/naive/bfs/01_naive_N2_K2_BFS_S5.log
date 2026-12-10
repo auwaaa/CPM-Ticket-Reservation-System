@@ -1,0 +1,36 @@
+pan: ltl formula S5
+Depth=      10 States=       11 Transitions=       11 Memory=   128.195	
+Depth=      20 States=       97 Transitions=       97 Memory=   128.195	
+Depth=      30 States= 2.15e+03 Transitions=  2.4e+03 Memory=   128.781	
+pan:1: assertion violated  !( !(( !(violation_bad_confirm)&&( !((seller_bal>0))||((ever_delivered&&deliveryConfirmed)&&(ticket_state==3)))))) (at depth 39)
+pan: wrote 01_naive.pml.trail
+
+(Spin Version 6.5.2 -- 6 December 2019)
+Warning: Search not completed
+	+ Breadth-First Search
+	+ Partial Order Reduction
+
+Full statespace search for:
+	never claim         	+ (S5)
+	assertion violations	+ (if within scope of claim)
+	cycle checks       	- (disabled by -DSAFETY)
+	invalid end states	- (disabled by never claim)
+
+State-vector 172 byte, depth reached 39, errors: 1
+    20630 states, stored
+	    5788 nominal states (stored-atomic)
+     3667 states, matched
+    24297 transitions (= stored+matched)
+    14842 atomic steps
+hash conflicts:         0 (resolved)
+
+Stats on memory usage (in Megabytes):
+    3.935	equivalent memory usage for states (stored*(State-vector + overhead))
+    5.224	actual memory usage for states
+  128.000	memory used for hash table (-w24)
+  133.176	total actual memory usage
+
+
+
+pan: elapsed time 0.02 seconds
+pan: rate   1031500 states/second

@@ -1,0 +1,76 @@
+warning: never claim + accept labels requires -a flag to fully verify
+pan: ltl formula S3
+Depth=     279 States=    1e+06 Transitions=    4e+06 Memory=   250.254	t=     2.39 R=   4e+05
+Depth=     279 States=    2e+06 Transitions= 8.54e+06 Memory=   311.875	t=        5 R=   4e+05
+Depth=     279 States=    3e+06 Transitions= 1.37e+07 Memory=   367.832	t=     8.26 R=   4e+05
+Depth=     279 States=    4e+06 Transitions= 1.88e+07 Memory=   421.250	t=     11.4 R=   4e+05
+Depth=     279 States=    5e+06 Transitions= 2.38e+07 Memory=   477.402	t=     14.6 R=   3e+05
+Depth=     279 States=    6e+06 Transitions= 2.81e+07 Memory=   535.507	t=     17.8 R=   3e+05
+Depth=     279 States=    7e+06 Transitions= 3.32e+07 Memory=   589.121	t=     21.7 R=   3e+05
+Depth=     279 States=    8e+06 Transitions= 3.81e+07 Memory=   640.293	t=     25.1 R=   3e+05
+Depth=     279 States=    9e+06 Transitions= 4.21e+07 Memory=   707.480	t=     28.4 R=   3e+05
+Depth=     279 States=    1e+07 Transitions= 4.71e+07 Memory=   767.246	t=     32.1 R=   3e+05
+Depth=     279 States=  1.1e+07 Transitions= 5.22e+07 Memory=   821.054	t=       36 R=   3e+05
+Depth=     279 States=  1.2e+07 Transitions= 5.74e+07 Memory=   873.398	t=     39.6 R=   3e+05
+Depth=     279 States=  1.3e+07 Transitions=  6.2e+07 Memory=   931.894	t=     43.1 R=   3e+05
+Depth=     279 States=  1.4e+07 Transitions= 6.68e+07 Memory=   981.308	t=     46.7 R=   3e+05
+Depth=     279 States=  1.5e+07 Transitions= 7.19e+07 Memory=  1035.215	t=     50.7 R=   3e+05
+
+(Spin Version 6.5.2 -- 6 December 2019)
+	+ Partial Order Reduction
+	+ Compression
+
+Full statespace search for:
+	never claim         	+ (S3)
+	assertion violations	+ (if within scope of claim)
+	cycle checks       	- (disabled by -DSAFETY)
+	invalid end states	- (disabled by never claim)
+
+State-vector 180 byte, depth reached 279, errors: 0
+ 15285736 states, stored
+ 58134298 states, matched
+ 73420034 transitions (= stored+matched)
+1.268251e+08 atomic steps
+hash conflicts:  15598268 (resolved)
+
+Stats on memory usage (in Megabytes):
+ 3032.144	equivalent memory usage for states (stored*(State-vector + overhead))
+  867.125	actual memory usage for states (compression: 28.60%)
+         	state-vector as stored = 31 byte + 28 byte overhead
+  128.000	memory used for hash table (-w24)
+   53.406	memory used for DFS stack (-m1000000)
+ 1048.300	total actual memory usage
+
+
+nr of templates: [ 0:globals 1:chans 2:procs ]
+collapse counts: [ 0:1883608 2:16 3:7 4:158 5:17 6:2 9:2 ]
+unreached in proctype Marketplace
+	defs.pml:189, state 21, "(1)"
+	02_final.pml:189, state 51, "(1)"
+	02_final.pml:189, state 80, "(1)"
+	02_final.pml:117, state 87, "(1)"
+	02_final.pml:161, state 141, "(1)"
+	02_final.pml:200, state 178, "(1)"
+	02_final.pml:217, state 215, "-end-"
+	(7 of 215 states)
+unreached in proctype Seller
+	participants.pml:54, state 19, "-end-"
+	(1 of 19 states)
+unreached in proctype Buyer
+	participants.pml:105, state 43, "-end-"
+	(1 of 43 states)
+unreached in proctype PaymentService
+	02_final.pml:265, state 5, "pay_resp!5,b,r"
+	02_final.pml:293, state 30, "violation_dup_settlement = 1"
+	02_final.pml:307, state 42, "violation_dup_settlement = 1"
+	02_final.pml:311, state 46, "assert(0)"
+	02_final.pml:316, state 56, "-end-"
+	(5 of 56 states)
+unreached in init
+	(0 of 13 states)
+unreached in claim S3
+	_spin_nvr.tmp:32, state 20, "-end-"
+	(1 of 20 states)
+
+pan: elapsed time 52 seconds
+pan: rate 294069.57 states/second

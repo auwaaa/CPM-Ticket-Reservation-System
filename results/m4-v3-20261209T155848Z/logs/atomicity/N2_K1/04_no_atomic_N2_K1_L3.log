@@ -1,0 +1,129 @@
+pan: ltl formula L3
+Depth=     247 States=    1e+06 Transitions= 3.01e+06 Memory=   187.558	t=     1.06 R=   9e+05
+Depth=     247 States=    2e+06 Transitions= 6.26e+06 Memory=   193.515	t=     2.24 R=   9e+05
+Depth=     256 States=    3e+06 Transitions= 9.93e+06 Memory=   216.465	t=     3.78 R=   8e+05
+Depth=     256 States=    4e+06 Transitions=  1.3e+07 Memory=   225.742	t=     4.97 R=   8e+05
+Depth=     256 States=    5e+06 Transitions= 1.62e+07 Memory=   231.797	t=      6.1 R=   8e+05
+Depth=     256 States=    6e+06 Transitions=    2e+07 Memory=   252.597	t=     7.64 R=   8e+05
+Depth=     256 States=    7e+06 Transitions= 2.32e+07 Memory=   268.808	t=     8.92 R=   8e+05
+Depth=     256 States=    8e+06 Transitions= 2.65e+07 Memory=   282.187	t=     10.2 R=   8e+05
+Depth=     256 States=    9e+06 Transitions=    3e+07 Memory=   296.738	t=     11.6 R=   8e+05
+Depth=     256 States=    1e+07 Transitions= 3.33e+07 Memory=   310.312	t=     12.9 R=   8e+05
+Depth=     256 States=  1.1e+07 Transitions= 3.65e+07 Memory=   323.007	t=     14.2 R=   8e+05
+Depth=     256 States=  1.2e+07 Transitions= 3.99e+07 Memory=   340.879	t=     15.7 R=   8e+05
+Depth=     256 States=  1.3e+07 Transitions= 4.29e+07 Memory=   345.273	t=     16.7 R=   8e+05
+Depth=     256 States=  1.4e+07 Transitions= 4.63e+07 Memory=   357.773	t=     18.1 R=   8e+05
+Depth=     256 States=  1.5e+07 Transitions= 4.94e+07 Memory=   369.882	t=     19.3 R=   8e+05
+Depth=     256 States=  1.6e+07 Transitions= 5.25e+07 Memory=   375.058	t=     20.5 R=   8e+05
+Depth=     256 States=  1.7e+07 Transitions= 5.59e+07 Memory=   390.586	t=     21.9 R=   8e+05
+Depth=     256 States=  1.8e+07 Transitions= 5.93e+07 Memory=   407.773	t=     23.3 R=   8e+05
+Depth=     265 States=  1.9e+07 Transitions= 6.26e+07 Memory=   420.078	t=     24.6 R=   8e+05
+Depth=     265 States=    2e+07 Transitions= 6.58e+07 Memory=   425.449	t=     25.8 R=   8e+05
+Depth=     274 States=  2.1e+07 Transitions= 6.93e+07 Memory=   446.054	t=     27.3 R=   8e+05
+Depth=     274 States=  2.2e+07 Transitions= 7.24e+07 Memory=   453.281	t=     28.4 R=   8e+05
+Depth=     274 States=  2.3e+07 Transitions= 7.59e+07 Memory=   470.371	t=     29.9 R=   8e+05
+Depth=     274 States=  2.4e+07 Transitions= 7.93e+07 Memory=   482.578	t=     31.3 R=   8e+05
+Depth=     274 States=  2.5e+07 Transitions= 8.25e+07 Memory=   494.980	t=     32.6 R=   8e+05
+Depth=     274 States=  2.6e+07 Transitions= 8.58e+07 Memory=   500.937	t=     33.9 R=   8e+05
+Depth=     274 States=  2.7e+07 Transitions= 8.95e+07 Memory=   523.300	t=     35.6 R=   8e+05
+Depth=     274 States=  2.8e+07 Transitions= 9.27e+07 Memory=   534.336	t=     36.8 R=   8e+05
+Depth=     274 States=  2.9e+07 Transitions= 9.61e+07 Memory=   547.617	t=     38.3 R=   8e+05
+Depth=     274 States=    3e+07 Transitions= 9.93e+07 Memory=   562.265	t=     39.7 R=   8e+05
+Depth=     274 States=  3.1e+07 Transitions= 1.03e+08 Memory=   578.867	t=     41.3 R=   8e+05
+Depth=     274 States=  3.2e+07 Transitions= 1.06e+08 Memory=   584.043	t=     42.4 R=   8e+05
+Depth=     274 States=  3.3e+07 Transitions= 1.09e+08 Memory=   598.984	t=     43.9 R=   8e+05
+Depth=     274 States=  3.4e+07 Transitions= 1.13e+08 Memory=   607.480	t=     45.2 R=   8e+05
+pan: resizing hashtable to -w26..  done
+Depth=     274 States=  3.5e+07 Transitions= 1.16e+08 Memory=  1119.480	t=     47.2 R=   7e+05
+Depth=     274 States=  3.6e+07 Transitions= 1.19e+08 Memory=  1127.195	t=     48.5 R=   7e+05
+Depth=     274 States=  3.7e+07 Transitions= 1.22e+08 Memory=  1138.816	t=     49.8 R=   7e+05
+Depth=     274 States=  3.8e+07 Transitions= 1.25e+08 Memory=  1144.578	t=       51 R=   7e+05
+Depth=     274 States=  3.9e+07 Transitions= 1.29e+08 Memory=  1151.023	t=     52.4 R=   7e+05
+Depth=     274 States=    4e+07 Transitions= 1.32e+08 Memory=  1178.562	t=     54.2 R=   7e+05
+Depth=     274 States=  4.1e+07 Transitions= 1.36e+08 Memory=  1184.324	t=     55.6 R=   7e+05
+Depth=     274 States=  4.2e+07 Transitions= 1.39e+08 Memory=  1189.402	t=       57 R=   7e+05
+Depth=     274 States=  4.3e+07 Transitions= 1.42e+08 Memory=  1214.793	t=     58.8 R=   7e+05
+Depth=     274 States=  4.4e+07 Transitions= 1.46e+08 Memory=  1227.781	t=     60.3 R=   7e+05
+Depth=     274 States=  4.5e+07 Transitions= 1.49e+08 Memory=  1239.207	t=     61.7 R=   7e+05
+Depth=     274 States=  4.6e+07 Transitions= 1.52e+08 Memory=  1254.148	t=     63.3 R=   7e+05
+Depth=     274 States=  4.7e+07 Transitions= 1.56e+08 Memory=  1271.433	t=     64.9 R=   7e+05
+Depth=     274 States=  4.8e+07 Transitions= 1.59e+08 Memory=  1288.132	t=     66.5 R=   7e+05
+Depth=     274 States=  4.9e+07 Transitions= 1.62e+08 Memory=  1298.679	t=     67.9 R=   7e+05
+Depth=     274 States=    5e+07 Transitions= 1.65e+08 Memory=  1303.562	t=     69.1 R=   7e+05
+Depth=     274 States=  5.1e+07 Transitions= 1.69e+08 Memory=  1321.238	t=     70.8 R=   7e+05
+Depth=     274 States=  5.2e+07 Transitions= 1.72e+08 Memory=  1328.855	t=     72.2 R=   7e+05
+Depth=     274 States=  5.3e+07 Transitions= 1.75e+08 Memory=  1343.015	t=     73.8 R=   7e+05
+Depth=     274 States=  5.4e+07 Transitions= 1.78e+08 Memory=  1353.757	t=     75.3 R=   7e+05
+Depth=     274 States=  5.5e+07 Transitions= 1.82e+08 Memory=  1368.699	t=     77.2 R=   7e+05
+Depth=     274 States=  5.6e+07 Transitions= 1.85e+08 Memory=  1377.976	t=     78.6 R=   7e+05
+Depth=     274 States=  5.7e+07 Transitions= 1.88e+08 Memory=  1383.152	t=     79.9 R=   7e+05
+Depth=     274 States=  5.8e+07 Transitions= 1.92e+08 Memory=  1405.613	t=       82 R=   7e+05
+Depth=     274 States=  5.9e+07 Transitions= 1.95e+08 Memory=  1410.593	t=     83.2 R=   7e+05
+Depth=     274 States=    6e+07 Transitions= 1.98e+08 Memory=  1428.269	t=     84.9 R=   7e+05
+Depth=     274 States=  6.1e+07 Transitions= 2.02e+08 Memory=  1443.211	t=     86.7 R=   7e+05
+Depth=     274 States=  6.2e+07 Transitions= 2.05e+08 Memory=  1452.879	t=       88 R=   7e+05
+Depth=     274 States=  6.3e+07 Transitions= 2.08e+08 Memory=  1458.738	t=     89.4 R=   7e+05
+Depth=     274 States=  6.4e+07 Transitions= 2.12e+08 Memory=  1482.566	t=     91.4 R=   7e+05
+Depth=     274 States=  6.5e+07 Transitions= 2.15e+08 Memory=  1491.550	t=     92.8 R=   7e+05
+Depth=     274 States=  6.6e+07 Transitions= 2.19e+08 Memory=  1508.933	t=     94.6 R=   7e+05
+Depth=     274 States=  6.7e+07 Transitions= 2.22e+08 Memory=  1523.777	t=     96.1 R=   7e+05
+Depth=     274 States=  6.8e+07 Transitions= 2.25e+08 Memory=  1536.570	t=     97.7 R=   7e+05
+Depth=     274 States=  6.9e+07 Transitions= 2.28e+08 Memory=  1541.941	t=     98.9 R=   7e+05
+Depth=     274 States=    7e+07 Transitions= 2.32e+08 Memory=  1557.859	t=      101 R=   7e+05
+Depth=     274 States=  7.1e+07 Transitions= 2.35e+08 Memory=  1565.086	t=      102 R=   7e+05
+Depth=     274 States=  7.2e+07 Transitions= 2.38e+08 Memory=  1578.465	t=      103 R=   7e+05
+Depth=     274 States=  7.3e+07 Transitions= 2.41e+08 Memory=  1589.597	t=      105 R=   7e+05
+
+(Spin Version 6.5.2 -- 6 December 2019)
+	+ Partial Order Reduction
+	+ Compression
+
+Full statespace search for:
+	never claim         	+ (L3)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness enabled)
+	invalid end states	- (disabled by never claim)
+
+State-vector 180 byte, depth reached 274, errors: 0
+ 16937933 states, stored (7.36595e+07 visited)
+1.6986231e+08 states, matched
+2.4352178e+08 transitions (= visited+matched)
+       11 atomic steps
+hash conflicts:  11608468 (resolved)
+
+Stats on memory usage (in Megabytes):
+ 3489.107	equivalent memory usage for states (stored*(State-vector + overhead))
+ 1032.827	actual memory usage for states (compression: 29.60%)
+         	state-vector as stored = 28 byte + 36 byte overhead
+  512.000	memory used for hash table (-w26)
+   53.406	memory used for DFS stack (-m1000000)
+ 1597.898	total actual memory usage
+
+
+nr of templates: [ 0:globals 1:chans 2:procs ]
+collapse counts: [ 0:169822 2:317 3:13 4:142 5:57 6:2 16:2 ]
+unreached in proctype Marketplace
+	04_no_atomic.pml:138, state 196, "-end-"
+	(1 of 196 states)
+unreached in proctype Seller
+	04_no_atomic.pml:162, state 15, "-end-"
+	(1 of 15 states)
+unreached in proctype Buyer
+	04_no_atomic.pml:202, state 34, "-end-"
+	(1 of 34 states)
+unreached in proctype PaymentService
+	04_no_atomic.pml:216, state 4, "violation_dup_settlement = 1"
+	04_no_atomic.pml:217, state 5, "pay_resp!5,b,r"
+	04_no_atomic.pml:231, state 30, "violation_dup_settlement = 1"
+	04_no_atomic.pml:238, state 42, "violation_dup_settlement = 1"
+	04_no_atomic.pml:240, state 46, "assert(0)"
+	04_no_atomic.pml:243, state 52, "-end-"
+	(6 of 52 states)
+unreached in init
+	(0 of 13 states)
+unreached in claim L3
+	_spin_nvr.tmp:101, state 13, "-end-"
+	(1 of 13 states)
+
+pan: elapsed time 106 seconds
+pan: rate 696543.51 states/second

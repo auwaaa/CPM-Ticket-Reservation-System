@@ -1,0 +1,60 @@
+pan: ltl formula L4
+
+(Spin Version 6.5.2 -- 6 December 2019)
+	+ Partial Order Reduction
+	+ Compression
+
+Full statespace search for:
+	never claim         	+ (L4)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness enabled)
+	invalid end states	- (disabled by never claim)
+
+State-vector 180 byte, depth reached 172, errors: 0
+   280353 states, stored (819125 visited)
+  2327081 states, matched
+  3146206 transitions (= visited+matched)
+  6253522 atomic steps
+hash conflicts:     13182 (resolved)
+
+Stats on memory usage (in Megabytes):
+   57.751	equivalent memory usage for states (stored*(State-vector + overhead))
+   17.722	actual memory usage for states (compression: 30.69%)
+         	state-vector as stored = 30 byte + 36 byte overhead
+  128.000	memory used for hash table (-w24)
+   53.406	memory used for DFS stack (-m1000000)
+  199.082	total actual memory usage
+
+
+nr of templates: [ 0:globals 1:chans 2:procs ]
+collapse counts: [ 0:28220 2:2 3:7 4:50 5:1 6:2 17:2 ]
+unreached in proctype Marketplace
+	defs.pml:189, state 21, "(1)"
+	02_final.pml:189, state 51, "(1)"
+	02_final.pml:189, state 80, "(1)"
+	02_final.pml:117, state 87, "(1)"
+	02_final.pml:161, state 141, "(1)"
+	02_final.pml:200, state 178, "(1)"
+	02_final.pml:217, state 215, "-end-"
+	(7 of 215 states)
+unreached in proctype Seller
+	participants.pml:54, state 19, "-end-"
+	(1 of 19 states)
+unreached in proctype Buyer
+	participants.pml:105, state 43, "-end-"
+	(1 of 43 states)
+unreached in proctype PaymentService
+	02_final.pml:265, state 5, "pay_resp!5,b,r"
+	02_final.pml:293, state 30, "violation_dup_settlement = 1"
+	02_final.pml:307, state 42, "violation_dup_settlement = 1"
+	02_final.pml:311, state 46, "assert(0)"
+	02_final.pml:316, state 56, "-end-"
+	(5 of 56 states)
+unreached in init
+	(0 of 13 states)
+unreached in claim L4
+	_spin_nvr.tmp:112, state 13, "-end-"
+	(1 of 13 states)
+
+pan: elapsed time 1.71 seconds
+pan: rate 479020.47 states/second

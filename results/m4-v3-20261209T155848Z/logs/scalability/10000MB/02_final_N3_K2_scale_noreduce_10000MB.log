@@ -1,0 +1,173 @@
+Depth=     252 States=    1e+06 Transitions= 4.32e+06 Memory=   293.015	t=     2.67 R=   4e+05
+Depth=     252 States=    2e+06 Transitions= 8.73e+06 Memory=   411.667	t=     5.24 R=   4e+05
+Depth=     252 States=    3e+06 Transitions= 1.32e+07 Memory=   489.597	t=     8.02 R=   4e+05
+Depth=     252 States=    4e+06 Transitions= 1.76e+07 Memory=   588.034	t=       11 R=   4e+05
+Depth=     252 States=    5e+06 Transitions= 2.26e+07 Memory=   697.995	t=     14.4 R=   3e+05
+Depth=     252 States=    6e+06 Transitions= 2.78e+07 Memory=   814.987	t=     18.4 R=   3e+05
+Depth=     252 States=    7e+06 Transitions= 3.27e+07 Memory=   910.788	t=     22.1 R=   3e+05
+Depth=     252 States=    8e+06 Transitions=  3.7e+07 Memory=   990.573	t=     25.2 R=   3e+05
+Depth=     252 States=    9e+06 Transitions= 4.13e+07 Memory=  1060.105	t=     28.4 R=   3e+05
+Depth=     252 States=    1e+07 Transitions= 4.56e+07 Memory=  1143.405	t=     31.7 R=   3e+05
+Depth=     252 States=  1.1e+07 Transitions=    5e+07 Memory=  1209.421	t=     35.2 R=   3e+05
+Depth=     252 States=  1.2e+07 Transitions= 5.44e+07 Memory=  1264.792	t=     38.6 R=   3e+05
+Depth=     252 States=  1.3e+07 Transitions= 5.88e+07 Memory=  1333.444	t=     42.2 R=   3e+05
+Depth=     252 States=  1.4e+07 Transitions= 6.33e+07 Memory=  1390.378	t=     45.9 R=   3e+05
+Depth=     252 States=  1.5e+07 Transitions= 6.83e+07 Memory=  1467.819	t=     50.6 R=   3e+05
+Depth=     252 States=  1.6e+07 Transitions= 7.34e+07 Memory=  1557.370	t=     55.5 R=   3e+05
+Depth=     252 States=  1.7e+07 Transitions= 7.86e+07 Memory=  1621.433	t=     60.6 R=   3e+05
+Depth=     282 States=  1.8e+07 Transitions= 8.35e+07 Memory=  1703.269	t=     65.3 R=   3e+05
+Depth=     282 States=  1.9e+07 Transitions= 8.78e+07 Memory=  1790.476	t=     69.5 R=   3e+05
+Depth=     282 States=    2e+07 Transitions= 9.21e+07 Memory=  1891.745	t=     73.6 R=   3e+05
+Depth=     282 States=  2.1e+07 Transitions= 9.64e+07 Memory=  2009.519	t=     77.8 R=   3e+05
+Depth=     282 States=  2.2e+07 Transitions= 1.01e+08 Memory=  2101.511	t=       82 R=   3e+05
+Depth=     282 States=  2.3e+07 Transitions= 1.05e+08 Memory=  2184.421	t=     86.5 R=   3e+05
+Depth=     282 States=  2.4e+07 Transitions= 1.09e+08 Memory=  2245.261	t=     90.9 R=   3e+05
+Depth=     282 States=  2.5e+07 Transitions= 1.14e+08 Memory=  2332.370	t=     95.3 R=   3e+05
+Depth=     282 States=  2.6e+07 Transitions= 1.18e+08 Memory=  2397.312	t=      100 R=   3e+05
+Depth=     282 States=  2.7e+07 Transitions= 1.22e+08 Memory=  2458.249	t=      105 R=   3e+05
+Depth=     282 States=  2.8e+07 Transitions= 1.27e+08 Memory=  2513.816	t=      109 R=   3e+05
+Depth=     282 States=  2.9e+07 Transitions= 1.31e+08 Memory=  2588.230	t=      114 R=   3e+05
+Depth=     282 States=    3e+07 Transitions= 1.35e+08 Memory=  2659.812	t=      118 R=   3e+05
+Depth=     282 States=  3.1e+07 Transitions= 1.39e+08 Memory=  2729.734	t=      124 R=   3e+05
+Depth=     282 States=  3.2e+07 Transitions= 1.44e+08 Memory=  2834.226	t=      131 R=   2e+05
+Depth=     282 States=  3.3e+07 Transitions= 1.49e+08 Memory=  2958.542	t=      138 R=   2e+05
+Depth=     282 States=  3.4e+07 Transitions= 1.54e+08 Memory=  3057.370	t=      145 R=   2e+05
+pan: resizing hashtable to -w26..  done
+Depth=     282 States=  3.5e+07 Transitions= 1.59e+08 Memory=  3632.944	t=      154 R=   2e+05
+Depth=     282 States=  3.6e+07 Transitions= 1.64e+08 Memory=  3699.253	t=      159 R=   2e+05
+Depth=     282 States=  3.7e+07 Transitions= 1.69e+08 Memory=  3766.441	t=      164 R=   2e+05
+Depth=     282 States=  3.8e+07 Transitions= 1.74e+08 Memory=  3837.046	t=      168 R=   2e+05
+Depth=     282 States=  3.9e+07 Transitions= 1.79e+08 Memory=  3930.015	t=      172 R=   2e+05
+Depth=     282 States=    4e+07 Transitions= 1.83e+08 Memory=  4031.968	t=      176 R=   2e+05
+Depth=     282 States=  4.1e+07 Transitions= 1.88e+08 Memory=  4132.944	t=      179 R=   2e+05
+Depth=     282 States=  4.2e+07 Transitions= 1.92e+08 Memory=  4208.823	t=      183 R=   2e+05
+Depth=     282 States=  4.3e+07 Transitions= 1.96e+08 Memory=  4283.628	t=      187 R=   2e+05
+Depth=     282 States=  4.4e+07 Transitions= 2.01e+08 Memory=  4350.816	t=      191 R=   2e+05
+Depth=     282 States=  4.5e+07 Transitions= 2.05e+08 Memory=  4405.796	t=      194 R=   2e+05
+Depth=     282 States=  4.6e+07 Transitions= 2.09e+08 Memory=  4473.765	t=      198 R=   2e+05
+Depth=     282 States=  4.7e+07 Transitions= 2.13e+08 Memory=  4536.069	t=      202 R=   2e+05
+Depth=     282 States=  4.8e+07 Transitions= 2.19e+08 Memory=  4637.144	t=      207 R=   2e+05
+Depth=     282 States=  4.9e+07 Transitions= 2.24e+08 Memory=  4747.886	t=      212 R=   2e+05
+Depth=     282 States=    5e+07 Transitions= 2.29e+08 Memory=  4826.694	t=      218 R=   2e+05
+Depth=     282 States=  5.1e+07 Transitions= 2.34e+08 Memory=  4888.120	t=      223 R=   2e+05
+Depth=     282 States=  5.2e+07 Transitions= 2.39e+08 Memory=  4958.140	t=      228 R=   2e+05
+Depth=     282 States=  5.3e+07 Transitions= 2.44e+08 Memory=  5018.101	t=      232 R=   2e+05
+Depth=     282 States=  5.4e+07 Transitions= 2.48e+08 Memory=  5106.675	t=      237 R=   2e+05
+Depth=     282 States=  5.5e+07 Transitions= 2.53e+08 Memory=  5190.562	t=      243 R=   2e+05
+Depth=     282 States=  5.6e+07 Transitions= 2.58e+08 Memory=  5268.101	t=      249 R=   2e+05
+Depth=     282 States=  5.7e+07 Transitions= 2.63e+08 Memory=  5350.523	t=      254 R=   2e+05
+Depth=     282 States=  5.8e+07 Transitions= 2.67e+08 Memory=  5432.554	t=      258 R=   2e+05
+Depth=     282 States=  5.9e+07 Transitions= 2.72e+08 Memory=  5498.374	t=      262 R=   2e+05
+Depth=     282 States=    6e+07 Transitions= 2.76e+08 Memory=  5577.964	t=      267 R=   2e+05
+Depth=     282 States=  6.1e+07 Transitions=  2.8e+08 Memory=  5645.835	t=      272 R=   2e+05
+Depth=     282 States=  6.2e+07 Transitions= 2.85e+08 Memory=  5700.816	t=      276 R=   2e+05
+Depth=     282 States=  6.3e+07 Transitions= 2.89e+08 Memory=  5769.566	t=      281 R=   2e+05
+Depth=     282 States=  6.4e+07 Transitions= 2.93e+08 Memory=  5825.523	t=      285 R=   2e+05
+Depth=     282 States=  6.5e+07 Transitions= 2.98e+08 Memory=  5902.085	t=      294 R=   2e+05
+Depth=     282 States=  6.6e+07 Transitions= 3.04e+08 Memory=  5989.780	t=      300 R=   2e+05
+Depth=     282 States=  6.7e+07 Transitions= 3.09e+08 Memory=  6053.355	t=      306 R=   2e+05
+Depth=     282 States=  6.8e+07 Transitions= 3.14e+08 Memory=  6111.069	t=      311 R=   2e+05
+Depth=     282 States=  6.9e+07 Transitions= 3.18e+08 Memory=  6164.878	t=      316 R=   2e+05
+Depth=     282 States=    7e+07 Transitions= 3.22e+08 Memory=  6218.296	t=      319 R=   2e+05
+Depth=     282 States=  7.1e+07 Transitions= 3.26e+08 Memory=  6273.374	t=      324 R=   2e+05
+Depth=     282 States=  7.2e+07 Transitions= 3.31e+08 Memory=  6329.722	t=      328 R=   2e+05
+Depth=     282 States=  7.3e+07 Transitions= 3.35e+08 Memory=  6395.933	t=      332 R=   2e+05
+Depth=     282 States=  7.4e+07 Transitions= 3.39e+08 Memory=  6449.546	t=      337 R=   2e+05
+Depth=     282 States=  7.5e+07 Transitions= 3.44e+08 Memory=  6503.062	t=      341 R=   2e+05
+Depth=     282 States=  7.6e+07 Transitions= 3.48e+08 Memory=  6558.823	t=      345 R=   2e+05
+Depth=     282 States=  7.7e+07 Transitions= 3.52e+08 Memory=  6625.425	t=      349 R=   2e+05
+Depth=     282 States=  7.8e+07 Transitions= 3.56e+08 Memory=  6679.527	t=      354 R=   2e+05
+Depth=     282 States=  7.9e+07 Transitions= 3.61e+08 Memory=  6732.944	t=      358 R=   2e+05
+Depth=     282 States=    8e+07 Transitions= 3.66e+08 Memory=  6786.655	t=      364 R=   2e+05
+Depth=     282 States=  8.1e+07 Transitions= 3.71e+08 Memory=  6841.538	t=      370 R=   2e+05
+Depth=     282 States=  8.2e+07 Transitions= 3.76e+08 Memory=  6904.234	t=      376 R=   2e+05
+Depth=     282 States=  8.3e+07 Transitions= 3.81e+08 Memory=  6958.823	t=      382 R=   2e+05
+Depth=     282 States=  8.4e+07 Transitions= 3.86e+08 Memory=  7021.421	t=      388 R=   2e+05
+Depth=     282 States=  8.5e+07 Transitions= 3.91e+08 Memory=  7074.937	t=      394 R=   2e+05
+Depth=     282 States=  8.6e+07 Transitions= 3.95e+08 Memory=  7156.773	t=      399 R=   2e+05
+Depth=     282 States=  8.7e+07 Transitions=    4e+08 Memory=  7232.359	t=      404 R=   2e+05
+Depth=     282 States=  8.8e+07 Transitions= 4.04e+08 Memory=  7295.444	t=      408 R=   2e+05
+Depth=     282 States=  8.9e+07 Transitions= 4.08e+08 Memory=  7365.757	t=      413 R=   2e+05
+Depth=     282 States=    9e+07 Transitions= 4.12e+08 Memory=  7426.402	t=      418 R=   2e+05
+Depth=     282 States=  9.1e+07 Transitions= 4.17e+08 Memory=  7491.343	t=      422 R=   2e+05
+Depth=     282 States=  9.2e+07 Transitions= 4.21e+08 Memory=  7547.984	t=      427 R=   2e+05
+Depth=     282 States=  9.3e+07 Transitions= 4.25e+08 Memory=  7602.085	t=      432 R=   2e+05
+Depth=     282 States=  9.4e+07 Transitions= 4.29e+08 Memory=  7658.335	t=      437 R=   2e+05
+Depth=     282 States=  9.5e+07 Transitions= 4.33e+08 Memory=  7714.585	t=      442 R=   2e+05
+Depth=     282 States=  9.6e+07 Transitions= 4.38e+08 Memory=  7793.491	t=      448 R=   2e+05
+Depth=     282 States=  9.7e+07 Transitions= 4.43e+08 Memory=  7866.343	t=      455 R=   2e+05
+Depth=     282 States=  9.8e+07 Transitions= 4.48e+08 Memory=  7933.042	t=      461 R=   2e+05
+Depth=     282 States=  9.9e+07 Transitions= 4.53e+08 Memory=  7995.737	t=      468 R=   2e+05
+Depth=     282 States=    1e+08 Transitions= 4.58e+08 Memory=  8052.085	t=      475 R=   2e+05
+Depth=     282 States= 1.01e+08 Transitions= 4.63e+08 Memory=  8107.847	t=      481 R=   2e+05
+Depth=     282 States= 1.02e+08 Transitions= 4.67e+08 Memory=  8179.136	t=      486 R=   2e+05
+Depth=     282 States= 1.03e+08 Transitions= 4.71e+08 Memory=  8249.937	t=      491 R=   2e+05
+Depth=     282 States= 1.04e+08 Transitions= 4.76e+08 Memory=  8308.237	t=      496 R=   2e+05
+Depth=     282 States= 1.05e+08 Transitions=  4.8e+08 Memory=  8369.077	t=      501 R=   2e+05
+Depth=     282 States= 1.06e+08 Transitions= 4.84e+08 Memory=  8422.788	t=      506 R=   2e+05
+Depth=     282 States= 1.07e+08 Transitions= 4.88e+08 Memory=  8480.601	t=      511 R=   2e+05
+Depth=     282 States= 1.08e+08 Transitions= 4.93e+08 Memory=  8534.898	t=      517 R=   2e+05
+Depth=     282 States= 1.09e+08 Transitions= 4.98e+08 Memory=  8615.171	t=      524 R=   2e+05
+Depth=     282 States=  1.1e+08 Transitions= 5.03e+08 Memory=  8673.179	t=      532 R=   2e+05
+Depth=     282 States= 1.11e+08 Transitions= 5.08e+08 Memory=  8730.405	t=      539 R=   2e+05
+Depth=     282 States= 1.12e+08 Transitions= 5.13e+08 Memory=  8784.800	t=      546 R=   2e+05
+Depth=     282 States= 1.13e+08 Transitions= 5.17e+08 Memory=  8851.499	t=      552 R=   2e+05
+Depth=     282 States= 1.14e+08 Transitions= 5.22e+08 Memory=  8914.585	t=      559 R=   2e+05
+Depth=     282 States= 1.15e+08 Transitions= 5.27e+08 Memory=  8992.222	t=      565 R=   2e+05
+Depth=     282 States= 1.16e+08 Transitions= 5.31e+08 Memory=  9050.425	t=      571 R=   2e+05
+Depth=     282 States= 1.17e+08 Transitions= 5.35e+08 Memory=  9118.784	t=      576 R=   2e+05
+Depth=     282 States= 1.18e+08 Transitions= 5.39e+08 Memory=  9174.351	t=      582 R=   2e+05
+Depth=     282 States= 1.19e+08 Transitions= 5.44e+08 Memory=  9240.952	t=      588 R=   2e+05
+Depth=     282 States=  1.2e+08 Transitions= 5.48e+08 Memory=  9296.030	t=      593 R=   2e+05
+Depth=     282 States= 1.21e+08 Transitions= 5.52e+08 Memory=  9349.741	t=      598 R=   2e+05
+Depth=     282 States= 1.22e+08 Transitions= 5.56e+08 Memory=  9403.159	t=      603 R=   2e+05
+Depth=     282 States= 1.23e+08 Transitions=  5.6e+08 Memory=  9456.577	t=      608 R=   2e+05
+Depth=     282 States= 1.24e+08 Transitions= 5.64e+08 Memory=  9509.995	t=      613 R=   2e+05
+Depth=     282 States= 1.25e+08 Transitions= 5.68e+08 Memory=  9563.413	t=      619 R=   2e+05
+Depth=     282 States= 1.26e+08 Transitions= 5.73e+08 Memory=  9635.581	t=      626 R=   2e+05
+Depth=     282 States= 1.27e+08 Transitions= 5.78e+08 Memory=  9699.351	t=      633 R=   2e+05
+Depth=     282 States= 1.28e+08 Transitions= 5.83e+08 Memory=  9763.804	t=      641 R=   2e+05
+Depth=     282 States= 1.29e+08 Transitions= 5.88e+08 Memory=  9818.003	t=      648 R=   2e+05
+Depth=     282 States=  1.3e+08 Transitions= 5.93e+08 Memory=  9871.421	t=      655 R=   2e+05
+Depth=     282 States= 1.31e+08 Transitions= 5.98e+08 Memory=  9924.839	t=      663 R=   2e+05
+Depth=     282 States= 1.32e+08 Transitions= 6.02e+08 Memory=  9998.667	t=      669 R=   2e+05
+pan: reached -DMEMLIM bound
+	1.04857e+10 bytes used
+	102400 bytes more needed
+	1.04858e+10 bytes limit
+hint: to reduce memory, recompile with
+  -DMA=196   # better/slower compression, or
+  -DBITSTATE # supertrace, approximation
+
+(Spin Version 6.5.2 -- 6 December 2019)
+Warning: Search not completed
+	+ Compression
+
+Full statespace search for:
+	never claim         	- (not selected)
+	assertion violations	+
+	cycle checks       	- (disabled by -DSAFETY)
+	invalid end states	+
+
+State-vector 196 byte, depth reached 282, errors: 0
+1.3202358e+08 states, stored
+4.7038042e+08 states, matched
+6.02404e+08 transitions (= stored+matched)
+1.0301727e+09 atomic steps
+hash conflicts: 4.4591512e+08 (resolved)
+
+Stats on memory usage (in Megabytes):
+29210.539	equivalent memory usage for states (stored*(State-vector + overhead))
+ 9445.416	actual memory usage for states (compression: 32.34%)
+         	state-vector as stored = 39 byte + 36 byte overhead
+  512.000	memory used for hash table (-w26)
+   45.777	memory used for DFS stack (-m1000000)
+    3.262	memory lost to fragmentation
+ 9999.937	total actual memory usage
+
+
+nr of templates: [ 0:globals 1:chans 2:procs ]
+collapse counts: [ 0:21102872 2:15 3:5 4:159 5:32 6:2 ]
+
+pan: elapsed time 669 seconds
+pan: rate 197403.68 states/second

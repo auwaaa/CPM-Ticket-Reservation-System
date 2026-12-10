@@ -1,0 +1,636 @@
+ltl S1: [] ((((sale_count<=1)) && ((! (((((ticket_state==5)) || ((ticket_state==4))) || ((ticket_state==3))) || ((ticket_state==1)))) || ((ever_paid) && ((sale_count==1))))) && ((! (ever_paid)) || (((((current_buyer==sale_buyer)) && ((current_res_id==sale_res_id))) && ((sale_buyer!=255))) && ((sale_res_id!=0)))))
+ltl S2: [] (((! (violation_mutex_reserve)) && (! (violation_bad_cancel))) && ((! ((ticket_state==6))) || (((current_buyer!=255)) && ((current_res_id!=0)))))
+ltl S3: [] ((! (violation_bad_withdraw)) && ((! ((ticket_state==2))) || ((((((! (ever_paid)) && (! (ever_delivered))) && ((current_buyer==255))) && ((current_res_id==0))) && ((seller_bal==0))) && ([] ((ticket_state==2))))))
+ltl S4: [] ((! (violation_stale_accept)) && ((! ((payout_res!=0))) || ((payout_res==sale_res_id))))
+ltl S5: [] ((! (violation_bad_confirm)) && ((! ((seller_bal>0))) || (((ever_delivered) && (deliveryConfirmed)) && ((ticket_state==3)))))
+ltl S6: [] ((! (violation_dup_settlement)) && ((seller_bal<=1)))
+ltl S7: [] (((((((((balance[0]+balance[1])+escrow)+seller_bal)==(2*2))) && (((balance[0]>=0)) && ((balance[1]>=0)))) && (((balance[0]<=2)) && ((balance[1]<=2)))) && ((escrow>=0))) && ((seller_bal>=0)))
+ltl L1: [] ((! ((ticket_state==6))) || (<> (((ticket_state==7)) || ((ticket_state==5)))))
+ltl L2: [] ((! ((ticket_state==5))) || (<> ((ever_delivered) || (((ticket_state==1)) && ((charge_status[sale_res_id]==3))))))
+ltl L3: [] ((! ((escrow>0))) || (<> ((escrow==0))))
+ltl L4: [] ((! (((stale_refund_pending>0)) || (((((ticket_state==3)) || ((ticket_state==2))) || ((ticket_state==1))) && ((escrow>0))))) || (<> (((stale_refund_pending==0)) && ((escrow==0)))))
+ltl L5: [] ((! ((ticket_state==5))) || (<> (((((ticket_state==3)) && ((seller_bal==1))) && ((charge_status[sale_res_id]==2))) || (((ticket_state==1)) && ((charge_status[sale_res_id]==3))))))
+starting claim 8
+Starting Marketplace with pid 2
+  1:	proc  0 (:init::1) models/01_naive.pml:306 (state 1)	[(run Marketplace())]
+Starting PaymentService with pid 3
+  2:	proc  0 (:init::1) models/01_naive.pml:307 (state 2)	[(run PaymentService())]
+Starting Seller with pid 4
+  3:	proc  0 (:init::1) models/01_naive.pml:308 (state 3)	[(run Seller())]
+  4:	proc  0 (:init::1) models/01_naive.pml:310 (state 4)	[((i<2))]
+Starting Buyer with pid 5
+  5:	proc  0 (:init::1) models/01_naive.pml:311 (state 5)	[(run Buyer(i))]
+  6:	proc  0 (:init::1) models/01_naive.pml:312 (state 6)	[i = (i+1)]
+		:init:(0):i = 1
+  7:	proc  0 (:init::1) models/01_naive.pml:310 (state 4)	[((i<2))]
+Starting Buyer with pid 6
+  8:	proc  0 (:init::1) models/01_naive.pml:311 (state 5)	[(run Buyer(i))]
+  9:	proc  0 (:init::1) models/01_naive.pml:312 (state 6)	[i = (i+1)]
+		:init:(0):i = 2
+ 10:	proc  0 (:init::1) models/01_naive.pml:313 (state 7)	[else]
+ 11:	proc  0 (:init::1) models/01_naive.pml:313 (state 8)	[goto :b5]
+ 12:	proc  0 (:init::1) models/01_naive.pml:309 (state 11)	[break]
+ 13:	proc  5 (Buyer:1) models/participants.pml:67 (state 1)	[(((attempts<2)&&(ticket_state==7)))]
+ 13:	proc  5 (Buyer:1) models/participants.pml:68 (state 2)	[attempts = (attempts+1)]
+		Buyer(5):attempts = 1
+ 14:	proc  5 (Buyer:1) models/participants.pml:69 (state 3)	[mkt_req!22,id,0]
+		queue 1 (mkt_req): [reserve,1,0]
+ 15:	proc  1 (Marketplace:1) models/01_naive.pml:57 (state 3)	[((nfull(pay_req)&&nempty(mkt_req)))]
+		queue 1 (mkt_req): [reserve,1,0]
+		queue 2 (pay_req): 
+ 16:	proc  1 (Marketplace:1) models/01_naive.pml:58 (state 4)	[mkt_req?msg,b,r]
+		msg = reserve
+		queue 1 (mkt_req): 
+		queue 2 (pay_req): 
+		Marketplace(1):r = 0
+		Marketplace(1):b = 1
+ 17:	proc  1 (Marketplace:1) models/01_naive.pml:60 (state 5)	[((msg==22))]
+		queue 1 (mkt_req): 
+		queue 2 (pay_req): 
+ 18:	proc  1 (Marketplace:1) models/01_naive.pml:62 (state 6)	[((((ticket_state==7)&&(b<2))&&(next_res_id<((2*2)+2))))]
+		queue 1 (mkt_req): 
+		queue 2 (pay_req): 
+ 19:	proc  1 (Marketplace:1) models/01_naive.pml:63 (state 14)	[sub-sequence]
+		queue 1 (mkt_req): 
+		queue 2 (pay_req): 
+ 19:	proc  1 (Marketplace:1) models/01_naive.pml:65 (state 9)	[assigned_r = next_res_id]
+		queue 1 (mkt_req): 
+		queue 2 (pay_req): 
+		Marketplace(1):assigned_r = 1
+ 19:	proc  1 (Marketplace:1) models/01_naive.pml:66 (state 10)	[current_res_id = assigned_r]
+		queue 1 (mkt_req): 
+		queue 2 (pay_req): 
+		current_res_id = 1
+		Marketplace(1):assigned_r = 1
+ 19:	proc  1 (Marketplace:1) models/01_naive.pml:67 (state 11)	[next_res_id = (next_res_id+1)]
+		queue 1 (mkt_req): 
+		queue 2 (pay_req): 
+		current_res_id = 1
+		next_res_id = 2
+		Marketplace(1):assigned_r = 1
+ 19:	proc  1 (Marketplace:1) models/01_naive.pml:68 (state 12)	[current_buyer = b]
+		queue 1 (mkt_req): 
+		queue 2 (pay_req): 
+		current_buyer = 1
+		current_res_id = 1
+		next_res_id = 2
+		Marketplace(1):assigned_r = 1
+ 19:	proc  1 (Marketplace:1) models/01_naive.pml:69 (state 13)	[ticket_state = 6]
+		queue 1 (mkt_req): 
+		queue 2 (pay_req): 
+		ticket_state = RESERVED
+		current_buyer = 1
+		current_res_id = 1
+		next_res_id = 2
+		Marketplace(1):assigned_r = 1
+ 20:	proc  1 (Marketplace:1) models/01_naive.pml:71 (state 15)	[buyer_ch[b]!21,assigned_r]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,1]
+		queue 2 (pay_req): 
+ 21:	proc  1 (Marketplace:1) models/01_naive.pml:72 (state 16)	[pay_req!7,b,assigned_r]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,1]
+		queue 2 (pay_req): [charge,1,1]
+ 21:	proc  1 (Marketplace:1) models/01_naive.pml:132 (state 91)	[msg = 0]
+		msg = 0
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,1]
+		queue 2 (pay_req): [charge,1,1]
+ 21:	proc  1 (Marketplace:1) models/01_naive.pml:132 (state 92)	[b = 0]
+		msg = 0
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,1]
+		queue 2 (pay_req): [charge,1,1]
+		Marketplace(1):b = 0
+ 21:	proc  1 (Marketplace:1) models/01_naive.pml:132 (state 93)	[r = 0]
+		msg = 0
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,1]
+		queue 2 (pay_req): [charge,1,1]
+		Marketplace(1):r = 0
+		Marketplace(1):b = 0
+ 21:	proc  1 (Marketplace:1) models/01_naive.pml:132 (state 94)	[assigned_r = 0]
+		msg = 0
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,1]
+		queue 2 (pay_req): [charge,1,1]
+		Marketplace(1):assigned_r = 0
+		Marketplace(1):r = 0
+		Marketplace(1):b = 0
+ 22:	proc  5 (Buyer:1) models/participants.pml:70 (state 4)	[buyer_ch[id]?reply,tmp_r]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): [charge,1,1]
+		Buyer(5):tmp_r = 1
+		Buyer(5):reply = 21
+ 23:	proc  5 (Buyer:1) models/participants.pml:72 (state 5)	[((reply==21))]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): [charge,1,1]
+ 23:	proc  5 (Buyer:1) models/participants.pml:73 (state 6)	[my_res = tmp_r]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): [charge,1,1]
+		Buyer(5):my_res = 1
+ 24:	proc  5 (Buyer:1) models/participants.pml:77 (state 9)	[(1)]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): [charge,1,1]
+ 24:	proc  5 (Buyer:1) models/participants.pml:81 (state 16)	[reply = 0]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): [charge,1,1]
+		Buyer(5):reply = 0
+ 24:	proc  5 (Buyer:1) models/participants.pml:81 (state 17)	[tmp_r = 0]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): [charge,1,1]
+		Buyer(5):tmp_r = 0
+		Buyer(5):reply = 0
+ 25:	proc  2 (PaymentService:1) models/01_naive.pml:254 (state 1)	[pay_req?cmd,b,r]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		PaymentService(2):r = 1
+		PaymentService(2):b = 1
+		PaymentService(2):cmd = 7
+ 26:	proc  2 (PaymentService:1) models/01_naive.pml:256 (state 2)	[((cmd==7))]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+ 27:	proc  2 (PaymentService:1) models/01_naive.pml:258 (state 3)	[((((((b<2)&&(r>0))&&(r<((2*2)+2)))&&(charge_status[r]==0))&&(balance[b]>=1)))]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+ 28:	proc  2 (PaymentService:1) models/01_naive.pml:259 (state 8)	[balance[b] = (balance[b]-1)]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		balance[0] = 2
+		balance[1] = 1
+ 28:	proc  2 (PaymentService:1) models/01_naive.pml:261 (state 5)	[escrow = (escrow+1)]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		balance[0] = 2
+		balance[1] = 1
+		escrow = 1
+ 28:	proc  2 (PaymentService:1) models/01_naive.pml:262 (state 6)	[charge_status[r] = 1]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		balance[0] = 2
+		balance[1] = 1
+		escrow = 1
+		charge_status[0] = 0
+		charge_status[1] = 1
+		charge_status[2] = 0
+		charge_status[3] = 0
+		charge_status[4] = 0
+		charge_status[5] = 0
+ 28:	proc  2 (PaymentService:1) models/01_naive.pml:263 (state 7)	[charge_payer[r] = b]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		balance[0] = 2
+		balance[1] = 1
+		escrow = 1
+		charge_status[0] = 0
+		charge_status[1] = 1
+		charge_status[2] = 0
+		charge_status[3] = 0
+		charge_status[4] = 0
+		charge_status[5] = 0
+		charge_payer[0] = 0
+		charge_payer[1] = 1
+		charge_payer[2] = 0
+		charge_payer[3] = 0
+		charge_payer[4] = 0
+		charge_payer[5] = 0
+ 29:	proc  2 (PaymentService:1) models/01_naive.pml:265 (state 9)	[pay_resp!6,b,r]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+ 29:	proc  2 (PaymentService:1) models/01_naive.pml:296 (state 42)	[cmd = 0]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+		PaymentService(2):cmd = 0
+ 29:	proc  2 (PaymentService:1) models/01_naive.pml:296 (state 43)	[b = 0]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+		PaymentService(2):b = 0
+		PaymentService(2):cmd = 0
+ 29:	proc  2 (PaymentService:1) models/01_naive.pml:296 (state 44)	[r = 0]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+		PaymentService(2):r = 0
+		PaymentService(2):b = 0
+		PaymentService(2):cmd = 0
+ 30:	proc  1 (Marketplace:1) models/01_naive.pml:181 (state 158)	[((ticket_state==6))]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+ 30:	proc  1 (Marketplace:1) models/01_naive.pml:183 (state 155)	[current_buyer = 255]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+		current_buyer = 255
+ 30:	proc  1 (Marketplace:1) models/01_naive.pml:184 (state 156)	[current_res_id = 0]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+		current_buyer = 255
+		current_res_id = 0
+ 30:	proc  1 (Marketplace:1) models/01_naive.pml:185 (state 157)	[ticket_state = 7]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+		ticket_state = AVAILABLE
+		current_buyer = 255
+		current_res_id = 0
+ 31:	proc  5 (Buyer:1) models/participants.pml:67 (state 1)	[(((attempts<2)&&(ticket_state==7)))]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+ 31:	proc  5 (Buyer:1) models/participants.pml:68 (state 2)	[attempts = (attempts+1)]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+		Buyer(5):attempts = 2
+ 32:	proc  5 (Buyer:1) models/participants.pml:69 (state 3)	[mkt_req!22,id,0]
+		queue 1 (mkt_req): [reserve,1,0]
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+ 33:	proc  1 (Marketplace:1) models/01_naive.pml:57 (state 3)	[((nfull(pay_req)&&nempty(mkt_req)))]
+		queue 1 (mkt_req): [reserve,1,0]
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+ 34:	proc  1 (Marketplace:1) models/01_naive.pml:58 (state 4)	[mkt_req?msg,b,r]
+		msg = reserve
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+		Marketplace(1):r = 0
+		Marketplace(1):b = 1
+ 35:	proc  1 (Marketplace:1) models/01_naive.pml:60 (state 5)	[((msg==22))]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+ 36:	proc  1 (Marketplace:1) models/01_naive.pml:62 (state 6)	[((((ticket_state==7)&&(b<2))&&(next_res_id<((2*2)+2))))]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+ 37:	proc  1 (Marketplace:1) models/01_naive.pml:63 (state 14)	[sub-sequence]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+ 37:	proc  1 (Marketplace:1) models/01_naive.pml:65 (state 9)	[assigned_r = next_res_id]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+		Marketplace(1):assigned_r = 2
+ 37:	proc  1 (Marketplace:1) models/01_naive.pml:66 (state 10)	[current_res_id = assigned_r]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+		current_res_id = 2
+		Marketplace(1):assigned_r = 2
+ 37:	proc  1 (Marketplace:1) models/01_naive.pml:67 (state 11)	[next_res_id = (next_res_id+1)]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+		current_res_id = 2
+		next_res_id = 3
+		Marketplace(1):assigned_r = 2
+ 37:	proc  1 (Marketplace:1) models/01_naive.pml:68 (state 12)	[current_buyer = b]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+		current_buyer = 1
+		current_res_id = 2
+		next_res_id = 3
+		Marketplace(1):assigned_r = 2
+ 37:	proc  1 (Marketplace:1) models/01_naive.pml:69 (state 13)	[ticket_state = 6]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): 
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+		ticket_state = RESERVED
+		current_buyer = 1
+		current_res_id = 2
+		next_res_id = 3
+		Marketplace(1):assigned_r = 2
+ 38:	proc  1 (Marketplace:1) models/01_naive.pml:71 (state 15)	[buyer_ch[b]!21,assigned_r]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): 
+		queue 5 (pay_resp): [charge_ok,1,1]
+ 39:	proc  1 (Marketplace:1) models/01_naive.pml:72 (state 16)	[pay_req!7,b,assigned_r]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): [charge_ok,1,1]
+ 39:	proc  1 (Marketplace:1) models/01_naive.pml:132 (state 91)	[msg = 0]
+		msg = 0
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): [charge_ok,1,1]
+ 39:	proc  1 (Marketplace:1) models/01_naive.pml:132 (state 92)	[b = 0]
+		msg = 0
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): [charge_ok,1,1]
+		Marketplace(1):b = 0
+ 39:	proc  1 (Marketplace:1) models/01_naive.pml:132 (state 93)	[r = 0]
+		msg = 0
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): [charge_ok,1,1]
+		Marketplace(1):r = 0
+		Marketplace(1):b = 0
+ 39:	proc  1 (Marketplace:1) models/01_naive.pml:132 (state 94)	[assigned_r = 0]
+		msg = 0
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): [charge_ok,1,1]
+		Marketplace(1):assigned_r = 0
+		Marketplace(1):r = 0
+		Marketplace(1):b = 0
+ 40:	proc  1 (Marketplace:1) models/01_naive.pml:136 (state 96)	[pay_resp?msg,b,r]
+		msg = charge_ok
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+		Marketplace(1):r = 1
+		Marketplace(1):b = 1
+ 41:	proc  1 (Marketplace:1) models/01_naive.pml:138 (state 97)	[((msg==6))]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+ 42:	proc  1 (Marketplace:1) models/01_naive.pml:140 (state 98)	[((((ticket_state==6)||(ticket_state==5))&&(b==current_buyer)))]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+ 43:	proc  1 (Marketplace:1) models/01_naive.pml:141 (state 112)	[sub-sequence]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+		violation_stale_accept = 1
+ 43:	proc  1 (Marketplace:1) models/01_naive.pml:143 (state 106)	[IF]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+		violation_stale_accept = 1
+ 43:	proc  1 (Marketplace:1) models/01_naive.pml:144 (state 102)	[sale_buyer = b]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+		sale_buyer = 1
+		violation_stale_accept = 1
+ 43:	proc  1 (Marketplace:1) models/01_naive.pml:144 (state 103)	[sale_res_id = r]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+		sale_buyer = 1
+		sale_res_id = 1
+		violation_stale_accept = 1
+ 43:	proc  1 (Marketplace:1) models/01_naive.pml:147 (state 107)	[.(goto)]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+		sale_buyer = 1
+		sale_res_id = 1
+		violation_stale_accept = 1
+ 43:	proc  1 (Marketplace:1) models/01_naive.pml:147 (state 108)	[ever_paid = 1]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+		sale_buyer = 1
+		sale_res_id = 1
+		ever_paid = 1
+		violation_stale_accept = 1
+ 43:	proc  1 (Marketplace:1) models/01_naive.pml:148 (state 109)	[sale_count = (sale_count+1)]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+		sale_count = 1
+		sale_buyer = 1
+		sale_res_id = 1
+		ever_paid = 1
+		violation_stale_accept = 1
+ 43:	proc  1 (Marketplace:1) models/01_naive.pml:149 (state 110)	[current_res_id = r]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+		current_res_id = 1
+		sale_count = 1
+		sale_buyer = 1
+		sale_res_id = 1
+		ever_paid = 1
+		violation_stale_accept = 1
+ 43:	proc  1 (Marketplace:1) models/01_naive.pml:150 (state 111)	[ticket_state = 5]
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+		ticket_state = PAID
+		current_res_id = 1
+		sale_count = 1
+		sale_buyer = 1
+		sale_res_id = 1
+		ever_paid = 1
+		violation_stale_accept = 1
+ 44:	proc  1 (Marketplace:1) models/01_naive.pml:177 (state 150)	[msg = 0]
+		msg = 0
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+ 44:	proc  1 (Marketplace:1) models/01_naive.pml:177 (state 151)	[b = 0]
+		msg = 0
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+		Marketplace(1):b = 0
+ 44:	proc  1 (Marketplace:1) models/01_naive.pml:177 (state 152)	[r = 0]
+		msg = 0
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+		Marketplace(1):r = 0
+		Marketplace(1):b = 0
+spin: trail ends after 44 steps
+#processes: 6
+		msg = 0
+		queue 1 (mkt_req): 
+		queue 3 (buyer_ch[0]): 
+		queue 4 (buyer_ch[1]): [reserve_ok,2]
+		queue 2 (pay_req): [charge,1,2]
+		queue 5 (pay_resp): 
+		ticket_state = PAID
+		current_buyer = 1
+		current_res_id = 1
+		next_res_id = 3
+		deliveryConfirmed = 0
+		balance[0] = 2
+		balance[1] = 1
+		escrow = 1
+		seller_bal = 0
+		charge_status[0] = 0
+		charge_status[1] = 1
+		charge_status[2] = 0
+		charge_status[3] = 0
+		charge_status[4] = 0
+		charge_status[5] = 0
+		charge_payer[0] = 0
+		charge_payer[1] = 1
+		charge_payer[2] = 0
+		charge_payer[3] = 0
+		charge_payer[4] = 0
+		charge_payer[5] = 0
+		sale_count = 1
+		sale_buyer = 1
+		sale_res_id = 1
+		ever_paid = 1
+		ever_delivered = 0
+		stale_refund_pending = 0
+		payout_res = 0
+		violation_mutex_reserve = 0
+		violation_bad_cancel = 0
+		violation_bad_withdraw = 0
+		violation_stale_accept = 1
+		violation_bad_confirm = 0
+		violation_dup_settlement = 0
+ 44:	proc  5 (Buyer:1) models/participants.pml:70 (state 4)
+		Buyer(5):spoofed = 0
+		Buyer(5):confirm_decided = 0
+		Buyer(5):tmp_r = 0
+		Buyer(5):my_res = 1
+		Buyer(5):attempts = 2
+		Buyer(5):reply = 0
+		Buyer(5):id = 1
+ 44:	proc  4 (Buyer:1) models/participants.pml:65 (state 40) <valid end state>
+		Buyer(4):spoofed = 0
+		Buyer(4):confirm_decided = 0
+		Buyer(4):tmp_r = 0
+		Buyer(4):my_res = 0
+		Buyer(4):attempts = 0
+		Buyer(4):reply = 0
+		Buyer(4):id = 0
+ 44:	proc  3 (Seller:1) models/participants.pml:34 (state 16) <valid end state>
+		Seller(3):deliver_decided = 0
+		Seller(3):withdraw_tried = 0
+		Seller(3):reply = 0
+ 44:	proc  2 (PaymentService:1) models/01_naive.pml:253 (state 46) <valid end state>
+		PaymentService(2):r = 0
+		PaymentService(2):b = 0
+		PaymentService(2):cmd = 0
+ 44:	proc  1 (Marketplace:1) models/01_naive.pml:52 (state 169) <valid end state>
+		Marketplace(1):assigned_r = 0
+		Marketplace(1):r = 0
+		Marketplace(1):b = 0
+ 44:	proc  0 (:init::1) models/01_naive.pml:316 (state 13) <valid end state>
+		:init:(0):i = 2
+ 44:	proc  - (S4:1) _spin_nvr.tmp:35 (state 6)
+6 processes created

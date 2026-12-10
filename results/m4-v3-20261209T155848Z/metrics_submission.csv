@@ -1,0 +1,86 @@
+timestamp,model,mode,ltl_property,errors,states_stored,transitions,memory_mb,elapsed_sec,N,K,M,build,status,depth,hash_factor,pan_exit,spin_extra,nfair,log
+2026-12-09T16:03:45Z,02_final,deadlock,deadlock,0,164029,600000,190.097,0.3,2,1,1,-DSAFETY -DNOCLAIM -DCOLLAPSE,complete,136,NA,0,NA,NA,logs/hardened/N2_K1/02_final_N2_K1_deadlock.log
+2026-12-09T16:03:49Z,02_final,safety,S1,0,164029,600284,191.367,0.31,2,1,1,-DSAFETY -DCOLLAPSE,complete,172,NA,0,NA,NA,logs/hardened/N2_K1/02_final_N2_K1_S1.log
+2026-12-09T16:03:49Z,02_final,safety,S2,0,164029,600284,191.367,0.32,2,1,1,-DSAFETY -DCOLLAPSE,complete,172,NA,0,NA,NA,logs/hardened/N2_K1/02_final_N2_K1_S2.log
+2026-12-09T16:03:50Z,02_final,safety,S3,0,195452,847532,192.832,0.42,2,1,1,-DSAFETY -DCOLLAPSE,complete,172,NA,0,NA,NA,logs/hardened/N2_K1/02_final_N2_K1_S3.log
+2026-12-09T16:03:50Z,02_final,safety,S4,0,164029,600284,191.367,0.34,2,1,1,-DSAFETY -DCOLLAPSE,complete,172,NA,0,NA,NA,logs/hardened/N2_K1/02_final_N2_K1_S4.log
+2026-12-09T16:03:50Z,02_final,safety,S5,0,164029,600284,191.367,0.32,2,1,1,-DSAFETY -DCOLLAPSE,complete,172,NA,0,NA,NA,logs/hardened/N2_K1/02_final_N2_K1_S5.log
+2026-12-09T16:03:51Z,02_final,safety,S6,0,164029,600284,191.367,0.32,2,1,1,-DSAFETY -DCOLLAPSE,complete,172,NA,0,NA,NA,logs/hardened/N2_K1/02_final_N2_K1_S6.log
+2026-12-09T16:03:51Z,02_final,safety,S7,0,164029,600284,191.367,0.31,2,1,1,-DSAFETY -DCOLLAPSE,complete,172,NA,0,NA,NA,logs/hardened/N2_K1/02_final_N2_K1_S7.log
+2026-12-09T16:03:55Z,02_final,liveness,L1,0,194933,928429,194.59,0.57,2,1,1,-DNFAIR=3 -DCOLLAPSE,complete,172,NA,0,NA,3,logs/hardened/N2_K1/02_final_N2_K1_L1.log
+2026-12-09T16:03:56Z,02_final,liveness,L2,0,203795,1120835,195.078,0.66,2,1,1,-DNFAIR=3 -DCOLLAPSE,complete,172,NA,0,NA,3,logs/hardened/N2_K1/02_final_N2_K1_L2.log
+2026-12-09T16:03:58Z,02_final,liveness,L3,0,279127,3670865,199.082,2.03,2,1,1,-DNFAIR=3 -DCOLLAPSE,complete,172,NA,0,NA,3,logs/hardened/N2_K1/02_final_N2_K1_L3.log
+2026-12-09T16:04:00Z,02_final,liveness,L4,0,280353,3146206,199.082,1.71,2,1,1,-DNFAIR=3 -DCOLLAPSE,complete,172,NA,0,NA,3,logs/hardened/N2_K1/02_final_N2_K1_L4.log
+2026-12-09T16:04:01Z,02_final,liveness,L5,0,229795,1593930,196.445,0.87,2,1,1,-DNFAIR=3 -DCOLLAPSE,complete,172,NA,0,NA,3,logs/hardened/N2_K1/02_final_N2_K1_L5.log
+2026-12-09T16:13:27Z,02_final,safety,S1,0,12427383,49466898,917.441,38,2,2,1,-DSAFETY -DCOLLAPSE,complete,279,NA,0,NA,NA,logs/hardened/N2_K2/02_final_N2_K2_S1.log
+2026-12-09T16:14:06Z,02_final,safety,S2,0,12427383,49466898,917.441,39.1,2,2,1,-DSAFETY -DCOLLAPSE,complete,279,NA,0,NA,NA,logs/hardened/N2_K2/02_final_N2_K2_S2.log
+2026-12-09T16:14:58Z,02_final,safety,S3,0,15285736,73420034,1048.3,52,2,2,1,-DSAFETY -DCOLLAPSE,complete,279,NA,0,NA,NA,logs/hardened/N2_K2/02_final_N2_K2_S3.log
+2026-12-09T16:15:36Z,02_final,safety,S4,0,12427383,49466898,917.441,37.8,2,2,1,-DSAFETY -DCOLLAPSE,complete,279,NA,0,NA,NA,logs/hardened/N2_K2/02_final_N2_K2_S4.log
+2026-12-09T16:16:12Z,02_final,safety,S5,0,12427383,49466898,917.441,35.4,2,2,1,-DSAFETY -DCOLLAPSE,complete,279,NA,0,NA,NA,logs/hardened/N2_K2/02_final_N2_K2_S5.log
+2026-12-09T16:16:51Z,02_final,safety,S6,0,12427383,49466898,917.441,39.5,2,2,1,-DSAFETY -DCOLLAPSE,complete,279,NA,0,NA,NA,logs/hardened/N2_K2/02_final_N2_K2_S6.log
+2026-12-09T16:17:31Z,02_final,safety,S7,0,12427383,49466898,917.441,39.8,2,2,1,-DSAFETY -DCOLLAPSE,complete,279,NA,0,NA,NA,logs/hardened/N2_K2/02_final_N2_K2_S7.log
+2026-12-09T16:18:42Z,02_final,liveness,L1,0,15885039,91482730,1214.902,67.3,2,2,1,-DNFAIR=3 -DCOLLAPSE,complete,279,NA,0,NA,3,logs/hardened/N2_K2/02_final_N2_K2_L1.log
+2026-12-09T16:19:42Z,02_final,liveness,L2,0,14673769,84110705,1150.156,59.8,2,2,1,-DNFAIR=3 -DCOLLAPSE,complete,279,NA,0,NA,3,logs/hardened/N2_K2/02_final_N2_K2_L2.log
+2026-12-09T16:24:17Z,02_final,liveness,L3,0,22656135,4.7326273e+08,2072.605,275,2,2,1,-DNFAIR=3 -DCOLLAPSE,complete,279,NA,0,NA,3,logs/hardened/N2_K2/02_final_N2_K2_L3.log
+2026-12-09T16:28:56Z,02_final,liveness,L4,0,23757643,4.6389752e+08,2131.492,279,2,2,1,-DNFAIR=3 -DCOLLAPSE,complete,279,NA,0,NA,3,logs/hardened/N2_K2/02_final_N2_K2_L4.log
+2026-12-09T16:30:14Z,02_final,liveness,L5,0,16058577,1.1202109e+08,1224.082,78.2,2,2,1,-DNFAIR=3 -DCOLLAPSE,complete,279,NA,0,NA,3,logs/hardened/N2_K2/02_final_N2_K2_L5.log
+2026-12-09T16:35:31Z,04_no_atomic,deadlock,deadlock,0,10003443,27165184,585.605,13.2,2,1,1,-DSAFETY -DNOCLAIM -DCOLLAPSE,complete,142,NA,0,NA,NA,logs/atomicity/N2_K1/04_no_atomic_N2_K1_deadlock.log
+2026-12-09T16:35:48Z,04_no_atomic,safety,S1,0,10003443,27167593,653.379,14,2,1,1,-DSAFETY -DCOLLAPSE,complete,274,NA,0,NA,NA,logs/atomicity/N2_K1/04_no_atomic_N2_K1_S1.log
+2026-12-09T16:36:02Z,04_no_atomic,safety,S2,0,10003443,27167593,653.379,14,2,1,1,-DSAFETY -DCOLLAPSE,complete,274,NA,0,NA,NA,logs/atomicity/N2_K1/04_no_atomic_N2_K1_S2.log
+2026-12-09T16:36:20Z,04_no_atomic,safety,S3,0,11448977,35472200,719.590,17.9,2,1,1,-DSAFETY -DCOLLAPSE,complete,274,NA,0,NA,NA,logs/atomicity/N2_K1/04_no_atomic_N2_K1_S3.log
+2026-12-09T16:36:34Z,04_no_atomic,safety,S4,0,10003443,27167593,653.379,14,2,1,1,-DSAFETY -DCOLLAPSE,complete,274,NA,0,NA,NA,logs/atomicity/N2_K1/04_no_atomic_N2_K1_S4.log
+2026-12-09T16:36:48Z,04_no_atomic,safety,S5,0,10003443,27167593,653.379,14.1,2,1,1,-DSAFETY -DCOLLAPSE,complete,274,NA,0,NA,NA,logs/atomicity/N2_K1/04_no_atomic_N2_K1_S5.log
+2026-12-09T16:37:03Z,04_no_atomic,safety,S6,0,10003443,27167593,653.379,14.1,2,1,1,-DSAFETY -DCOLLAPSE,complete,274,NA,0,NA,NA,logs/atomicity/N2_K1/04_no_atomic_N2_K1_S6.log
+2026-12-09T16:37:17Z,04_no_atomic,safety,S7,0,10003443,27167593,653.379,14.2,2,1,1,-DSAFETY -DCOLLAPSE,complete,274,NA,0,NA,NA,logs/atomicity/N2_K1/04_no_atomic_N2_K1_S7.log
+2026-12-09T16:37:49Z,04_no_atomic,liveness,L1,0,11366759,61424394,804.843,29.2,2,1,1,-DNFAIR=3 -DCOLLAPSE,complete,274,NA,0,NA,3,logs/atomicity/N2_K1/04_no_atomic_N2_K1_L1.log
+2026-12-09T16:38:25Z,04_no_atomic,liveness,L2,0,12460305,76595940,863.047,35.9,2,1,1,-DNFAIR=3 -DCOLLAPSE,complete,274,NA,0,NA,3,logs/atomicity/N2_K1/04_no_atomic_N2_K1_L2.log
+2026-12-09T16:40:11Z,04_no_atomic,liveness,L3,0,16937933,2.4352178e+08,1597.898,106,2,1,1,-DNFAIR=3 -DCOLLAPSE,complete,274,NA,0,NA,3,logs/atomicity/N2_K1/04_no_atomic_N2_K1_L3.log
+2026-12-09T16:41:47Z,04_no_atomic,liveness,L4,0,17170685,2.2342961e+08,1610.691,96.3,2,1,1,-DNFAIR=3 -DCOLLAPSE,complete,274,NA,0,NA,3,logs/atomicity/N2_K1/04_no_atomic_N2_K1_L4.log
+2026-12-09T16:42:39Z,04_no_atomic,liveness,L5,0,13953157,1.145655e+08,1438.914,51.9,2,1,1,-DNFAIR=3 -DCOLLAPSE,complete,274,NA,0,NA,3,logs/atomicity/N2_K1/04_no_atomic_N2_K1_L5.log
+2026-12-09T17:11:13Z,01_naive,safety,S1,1,290,726,181.601,0,2,2,1,-DSAFETY -DCOLLAPSE,counterexample,186,NA,0,NA,NA,logs/naive/depth-first/01_naive_N2_K2_S1.log
+2026-12-09T17:13:17Z,01_naive,safety,S2,0,39888507,1.5062228e+08,2861.472,123,2,2,1,-DSAFETY -DCOLLAPSE,complete,270,NA,0,NA,NA,logs/naive/depth-first/01_naive_N2_K2_S2.log
+2026-12-09T17:15:42Z,01_naive,safety,S3,0,43859838,1.8147158e+08,3043.308,145,2,2,1,-DSAFETY -DCOLLAPSE,complete,270,NA,0,NA,NA,logs/naive/depth-first/01_naive_N2_K2_S3.log
+2026-12-09T17:15:42Z,01_naive,safety,S4,1,50,70,181.601,0,2,2,1,-DSAFETY -DCOLLAPSE,counterexample,163,NA,0,NA,NA,logs/naive/depth-first/01_naive_N2_K2_S4.log
+2026-12-09T17:15:43Z,01_naive,safety,S5,1,58,78,181.601,0,2,2,1,-DSAFETY -DCOLLAPSE,counterexample,163,NA,0,NA,NA,logs/naive/depth-first/01_naive_N2_K2_S5.log
+2026-12-09T17:15:43Z,01_naive,safety,S6,1,60,80,181.601,0,2,2,1,-DSAFETY -DCOLLAPSE,counterexample,166,NA,0,NA,NA,logs/naive/depth-first/01_naive_N2_K2_S6.log
+2026-12-09T17:15:43Z,01_naive,safety,S7,1,1819,5728,181.699,0,2,2,1,-DSAFETY -DCOLLAPSE,counterexample,200,NA,0,NA,NA,logs/naive/depth-first/01_naive_N2_K2_S7.log
+2026-12-09T17:21:43Z,01_naive,liveness,L3,1,593,9124,181.601,0,2,2,1,-DNFAIR=3 -DCOLLAPSE,counterexample,154,NA,0,NA,3,logs/naive/depth-first/01_naive_N2_K2_L3.log
+2026-12-09T17:25:41Z,01_naive,safety,S1,1,218899,268553,178.391,0.16,2,2,1,-DSAFETY -DBFS,counterexample,53,NA,0,NA,NA,logs/naive/bfs/01_naive_N2_K2_BFS_S1.log
+2026-12-09T17:25:44Z,01_naive,safety,S4,1,43487,51974,138.449,0.04,2,2,1,-DSAFETY -DBFS,counterexample,43,NA,0,NA,NA,logs/naive/bfs/01_naive_N2_K2_BFS_S4.log
+2026-12-09T17:25:47Z,01_naive,safety,S5,1,20630,24297,133.176,0.02,2,2,1,-DSAFETY -DBFS,counterexample,39,NA,0,NA,NA,logs/naive/bfs/01_naive_N2_K2_BFS_S5.log
+2026-12-09T17:25:49Z,01_naive,safety,S6,1,13305,15542,131.418,0.01,2,2,1,-DSAFETY -DBFS,counterexample,37,NA,0,NA,NA,logs/naive/bfs/01_naive_N2_K2_BFS_S6.log
+2026-12-09T17:25:52Z,01_naive,safety,S7,1,13305,15542,131.418,0.01,2,2,1,-DSAFETY -DBFS,counterexample,37,NA,0,NA,NA,logs/naive/bfs/01_naive_N2_K2_BFS_S7.log
+2026-12-09T17:47:35Z,02_final,scale,N2_K1_collapse,0,164029,600000,190.097,0.28,2,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DCOLLAPSE,complete,136,NA,0,NA,NA,logs/scalability/6500MB/02_final_N2_K1_scale_collapse_6500MB.log
+2026-12-09T17:47:38Z,02_final,scale,N2_K1_noreduce,0,164029,600000,183.933,0.25,2,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DCOLLAPSE -DNOREDUCE,complete,136,NA,0,NA,NA,logs/scalability/6500MB/02_final_N2_K1_scale_noreduce_6500MB.log
+2026-12-09T17:47:40Z,02_final,scale,N2_K1_nocompress,0,164029,600000,204.062,0.18,2,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500,complete,136,NA,0,NA,NA,logs/scalability/6500MB/02_final_N2_K1_scale_nocompress_6500MB.log
+2026-12-09T17:47:43Z,02_final,scale,N2_K1_bitstate,0,164029,600000,77.231,0.19,2,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DBITSTATE,bitstate,136,818.256,0,NA,NA,logs/scalability/6500MB/02_final_N2_K1_scale_bitstate_6500MB.log
+2026-12-09T17:48:17Z,02_final,scale,N2_K2_collapse,0,12427383,49461822,822.617,31.1,2,2,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DCOLLAPSE,complete,218,NA,0,NA,NA,logs/hardened/N2_K2/02_final_N2_K2_deadlock.log
+2026-12-09T17:48:49Z,02_final,scale,N2_K2_noreduce,0,12427383,49461822,924.265,30.2,2,2,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DCOLLAPSE -DNOREDUCE,complete,218,NA,0,NA,NA,logs/scalability/6500MB/02_final_N2_K2_scale_noreduce_6500MB.log
+2026-12-09T17:49:11Z,02_final,scale,N2_K2_nocompress,0,12427383,49461822,1888.437,18.6,2,2,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500,complete,218,NA,0,NA,NA,logs/scalability/6500MB/02_final_N2_K2_scale_nocompress_6500MB.log
+2026-12-09T17:49:30Z,02_final,scale,N2_K2_bitstate,0,12369088,49224812,77.231,16.9,2,2,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DBITSTATE,bitstate,218,10.8511,0,NA,NA,logs/scalability/6500MB/02_final_N2_K2_scale_bitstate_6500MB.log
+2026-12-09T17:52:23Z,02_final,scale,N3_K1_collapse,0,40377480,1.7901889e+08,2947.898,170,3,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DCOLLAPSE,complete,189,NA,0,NA,NA,logs/scalability/6500MB/02_final_N3_K1_scale_collapse_6500MB.log
+2026-12-09T17:55:20Z,02_final,scale,N3_K1_noreduce,0,40377480,1.7901889e+08,3282.359,175,3,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DCOLLAPSE -DNOREDUCE,complete,189,NA,0,NA,NA,logs/scalability/6500MB/02_final_N3_K1_scale_noreduce_6500MB.log
+2026-12-09T17:57:19Z,02_final,scale,N3_K1_nocompress,NA,36309316,1.6017607e+08,6499.949,115,3,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500,incomplete,189,NA,0,NA,NA,logs/scalability/6500MB/02_final_N3_K1_scale_nocompress_6500MB.log
+2026-12-09T17:58:30Z,02_final,scale,N3_K1_bitstate,0,36958446,1.6367742e+08,77.231,66.4,3,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DBITSTATE,bitstate,189,3.63158,0,NA,NA,logs/scalability/6500MB/02_final_N3_K1_scale_bitstate_6500MB.log
+2026-12-09T18:04:04Z,02_final,scale,N4_K1_collapse,NA,69317145,3.3358956e+08,6499.949,331,4,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DCOLLAPSE,incomplete,234,NA,0,NA,NA,logs/scalability/6500MB/02_final_N4_K1_scale_collapse_6500MB.log
+2026-12-09T18:09:36Z,02_final,scale,N4_K1_noreduce,NA,62073950,2.9787141e+08,6499.937,323,4,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DCOLLAPSE -DNOREDUCE,incomplete,234,NA,0,NA,NA,logs/scalability/6500MB/02_final_N4_K1_scale_noreduce_6500MB.log
+2026-12-09T18:11:27Z,02_final,scale,N4_K1_nocompress,NA,34000000,1.617395e+08,6153.379,94.7,4,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500,incomplete,234,NA,0,NA,NA,logs/scalability/6500MB/02_final_N4_K1_scale_nocompress_6500MB.log
+2026-12-09T18:14:00Z,02_final,scale,N4_K1_bitstate,0,67968399,3.2340611e+08,77.231,137,4,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DBITSTATE,bitstate,242,1.97471,0,NA,NA,logs/scalability/6500MB/02_final_N4_K1_scale_bitstate_6500MB.log
+2026-12-09T18:21:17Z,02_final,scale,N3_K2_collapse,NA,88053760,4.0415898e+08,6499.949,428,3,2,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DCOLLAPSE,incomplete,282,NA,0,NA,NA,logs/scalability/6500MB/02_final_N3_K2_scale_collapse_6500MB.log
+2026-12-09T18:27:25Z,02_final,scale,N3_K2_noreduce,NA,74943284,3.4342888e+08,6499.937,354,3,2,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DCOLLAPSE -DNOREDUCE,incomplete,282,NA,0,NA,NA,logs/scalability/6500MB/02_final_N3_K2_scale_noreduce_6500MB.log
+2026-12-09T18:29:24Z,02_final,scale,N3_K2_nocompress,NA,36309316,1.6601295e+08,6499.949,99.5,3,2,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500,incomplete,282,NA,0,NA,NA,logs/scalability/6500MB/02_final_N3_K2_scale_nocompress_6500MB.log
+2026-12-09T18:31:39Z,02_final,scale,N3_K2_bitstate,0,67368181,3.0340169e+08,77.231,123,3,2,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DBITSTATE,bitstate,300,1.9923,0,NA,NA,logs/scalability/6500MB/02_final_N3_K2_scale_bitstate_6500MB.log
+2026-12-09T18:38:34Z,02_final,scale,N2_K3_collapse,NA,1.161561e+08,4.621005e+08,6499.949,411,2,3,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DCOLLAPSE,incomplete,299,NA,0,NA,NA,logs/scalability/6500MB/02_final_N2_K3_scale_collapse_6500MB.log
+2026-12-09T18:44:08Z,02_final,scale,N2_K3_noreduce,NA,98790740,3.9236016e+08,6499.937,332,2,3,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DCOLLAPSE -DNOREDUCE,incomplete,299,NA,0,NA,NA,logs/scalability/6500MB/02_final_N2_K3_scale_noreduce_6500MB.log
+2026-12-09T18:45:35Z,02_final,scale,N2_K3_nocompress,NA,40124977,1.6082542e+08,6499.949,83.3,2,3,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500,incomplete,299,NA,0,NA,NA,logs/scalability/6500MB/02_final_N2_K3_scale_nocompress_6500MB.log
+2026-12-09T18:47:01Z,02_final,scale,N2_K3_bitstate,0,60689483,2.3898701e+08,77.231,83.6,2,3,1,-DSAFETY -DNOCLAIM -DMEMLIM=6500 -DBITSTATE,bitstate,301,2.21155,0,NA,NA,logs/scalability/6500MB/02_final_N2_K3_scale_bitstate_6500MB.log
+2026-12-10T03:42:01Z,02_final,scale,N3_K1_nocompress,0,40377480,1.7901889e+08,7152.390,117,3,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=10000,complete,189,NA,0,NA,NA,logs/scalability/10000MB/02_final_N3_K1_scale_nocompress_10000MB.log
+2026-12-10T03:57:00Z,02_final,scale,N4_K1_collapse,NA,1.1570903e+08,5.588394e+08,9999.949,694,4,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=10000 -DCOLLAPSE,incomplete,234,NA,0,NA,NA,logs/scalability/10000MB/02_final_N4_K1_scale_collapse_10000MB.log
+2026-12-10T04:07:53Z,02_final,scale,N3_K2_collapse,NA,1.35e+08,6.1518419e+08,8996.922,649,3,2,1,-DSAFETY -DNOCLAIM -DMEMLIM=10000 -DCOLLAPSE,incomplete,282,NA,0,NA,NA,logs/scalability/10000MB/02_final_N3_K2_scale_collapse_10000MB.log
+2026-12-10T04:17:00Z,02_final,scale,N2_K3_collapse,NA,1.4673888e+08,5.8474847e+08,10000.000,545,2,3,1,-DSAFETY -DNOCLAIM -DMEMLIM=10000 -DCOLLAPSE,incomplete,299,NA,0,NA,NA,logs/scalability/10000MB/02_final_N2_K3_scale_collapse_10000MB.log
+2026-12-10T04:30:04Z,02_final,scale,N4_K1_noreduce,NA,99310179,4.7808886e+08,9999.937,501,4,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=10000 -DCOLLAPSE -DNOREDUCE,incomplete,234,NA,0,NA,NA,logs/scalability/10000MB/02_final_N4_K1_scale_noreduce_10000MB.log
+2026-12-10T04:32:35Z,02_final,scale,N4_K1_nocompress,NA,53076356,2.5386022e+08,9999.949,145,4,1,1,-DSAFETY -DNOCLAIM -DMEMLIM=10000,incomplete,234,NA,0,NA,NA,logs/scalability/10000MB/02_final_N4_K1_scale_nocompress_10000MB.log
+2026-12-10T04:43:48Z,02_final,scale,N3_K2_noreduce,NA,1.3202358e+08,6.02404e+08,9999.937,669,3,2,1,-DSAFETY -DNOCLAIM -DMEMLIM=10000 -DCOLLAPSE -DNOREDUCE,incomplete,282,NA,0,NA,NA,logs/scalability/10000MB/02_final_N3_K2_scale_noreduce_10000MB.log
+2026-12-10T04:46:22Z,02_final,scale,N3_K2_nocompress,NA,58135876,2.677957e+08,9999.949,150,3,2,1,-DSAFETY -DNOCLAIM -DMEMLIM=10000,incomplete,282,NA,0,NA,NA,logs/scalability/10000MB/02_final_N3_K2_scale_nocompress_10000MB.log
+2026-12-10T04:55:43Z,02_final,scale,N2_K3_noreduce,NA,1.35e+08,5.3746617e+08,8589.194,558,2,3,1,-DSAFETY -DNOCLAIM -DMEMLIM=10000 -DCOLLAPSE -DNOREDUCE,incomplete,299,NA,0,NA,NA,logs/scalability/10000MB/02_final_N2_K3_scale_noreduce_10000MB.log
+2026-12-10T04:58:16Z,02_final,scale,N2_K3_nocompress,NA,64245296,2.5566523e+08,9999.949,141,2,3,1,-DSAFETY -DNOCLAIM -DMEMLIM=10000,incomplete,299,NA,0,NA,NA,logs/scalability/10000MB/02_final_N2_K3_scale_nocompress_10000MB.log
